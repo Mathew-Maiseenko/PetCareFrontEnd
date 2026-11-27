@@ -17,6 +17,6 @@ export const validateLoginForm = ({
 	password,
 }: LoginFormValidationValues): FieldsValidationResult<LoginFormField> =>
 	collectFieldErrors([
-		['username', username.trim() ? valid() : invalid('Введите имя пользователя')],
+		['username', username.trim() ? valid() : invalid('Введите номер телефона')],
 		['password', password ? valid() : invalid('Введите пароль')],
 	])

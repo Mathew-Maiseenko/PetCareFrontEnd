@@ -1,18 +1,26 @@
+import { mapAuthUserToStored } from '@/feature/log-in/lib/map-auth-to-stored'
 import { LoginFormValues } from '@/feature/log-in/lib/login-form/types'
 import { applyStepErrors } from '@/feature/registr/lib/registration-form/apply-step-errors'
+import { saveRegisteredUser } from '@/feature/registr/lib/storage/save-registered-user'
 import { loadLoginDraft, saveLoginDraft } from '@/feature/log-in/lib/storage/login-draft'
 import { validateLoginForm } from '@/feature/log-in/lib/validation/login'
+import { login as loginApi } from '@/shared/api/auth'
+import { getApiErrorMessage } from '@/shared/api/get-api-error-message'
+import { useAuthStore } from '@/shared/auth/model'
+import { getRoleHomeHref } from '@/shared/navigation/role-home'
 import { StyledButton } from '@/shared/ui/Button'
 import { StyledInput } from '@/shared/ui/Input'
 import Logo from '@/shared/ui/Logo'
 import { StepBackButton } from '@/shared/ui/StepBackButton'
 import { router } from 'expo-router'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { StyleSheet, Text, View } from 'react-native'
-
+import { Alert, StyleSheet, Text, View } from 'react-native'
 
 export default function LogInScreen() {
+	const setToken = useAuthStore(state => state.setToken)
+	const [isSubmitting, setIsSubmitting] = useState(false)
+
 	const { control, handleSubmit, setError, clearErrors, watch } =
 		useForm<LoginFormValues>({
 			defaultValues: loadLoginDraft(),
@@ -30,7 +38,7 @@ export default function LogInScreen() {
 		return () => subscription.unsubscribe()
 	}, [watch])
 
-	const onSubmit = (values: LoginFormValues) => {
+	const onSubmit = async (values: LoginFormValues) => {
 		const validation = validateLoginForm(values)
 
 		if (!validation.isValid) {
@@ -39,7 +47,28 @@ export default function LogInScreen() {
 		}
 
 		clearErrors()
-		saveLoginDraft(values)
+		setIsSubmitting(true)
+
+		try {
+			const auth = await loginApi({
+				phone: values.username.trim(),
+				password: values.password,
+			})
+
+			setToken(auth.accessToken)
+			saveRegisteredUser(mapAuthUserToStored(auth.user, values.password))
+			saveLoginDraft(values)
+
+			const href = getRoleHomeHref(auth.user.role)
+
+			if (href) {
+				router.replace(href)
+			}
+		} catch (error) {
+			Alert.alert('Ошибка', getApiErrorMessage(error, 'Не удалось войти'))
+		} finally {
+			setIsSubmitting(false)
+		}
 	}
 
 	return (
@@ -56,13 +85,14 @@ export default function LogInScreen() {
 					render={({ field: { value, onChange }, fieldState }) => (
 						<View style={styles.field}>
 							<StyledInput
-								placeholder='Имя пользователя'
+								placeholder='Номер телефона'
 								value={value}
 								onChangeText={text => {
 									onChange(text)
 									clearErrors('username')
 								}}
 								autoCapitalize='none'
+								keyboardType='phone-pad'
 							/>
 							{fieldState.error?.message ? (
 								<Text style={styles.error}>{fieldState.error.message}</Text>
@@ -92,8 +122,12 @@ export default function LogInScreen() {
 					)}
 				/>
 			</View>
-			<StyledButton full onPress={handleSubmit(onSubmit)}>
-				Войти
+			<StyledButton
+				full
+				onPress={handleSubmit(onSubmit)}
+				disabled={isSubmitting}
+			>
+				{isSubmitting ? 'Вход' : 'Войти'}
 			</StyledButton>
 		</View>
 	)

@@ -53,7 +53,7 @@ export const useFinishRegistration = () => {
 			return true
 		} catch (error) {
 			Alert.alert(
-				'Не удалось зарегистрироваться',
+				'Ошибка',
 				getApiErrorMessage(error, 'Попробуйте ещё раз'),
 			)
 			return false
