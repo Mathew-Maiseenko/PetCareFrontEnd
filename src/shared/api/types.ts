@@ -13,3 +13,25 @@ export type AuthResponseDto = {
 	accessToken: string
 	user: AuthUserDto
 }
+
+export type ProfileResponseDto = {
+	role: UserRole
+	phone: string
+	country: string
+	name: string | null
+	firstName: string | null
+	birthDate: string | null
+	avatarUri: string | null
+	description: string | null
+	fullDescription: string | null
+	rating: number | null
+	reviewsCount: number | null
+	services: string[] | null
+	workCities: string[] | null
+	priceFrom: number | null
+	experienceYears: number | null
+	hasEducation: boolean | null
+	hotelName: string | null
+	address: string | null
+	worksByContract: boolean | null
+}

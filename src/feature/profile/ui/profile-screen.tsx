@@ -1,5 +1,6 @@
 import { useUserProfileStore } from '@/entity/user/model'
 import { ProviderRole, UserProfile } from '@/entity/user/types'
+import { useLoadProviderProfile } from '@/feature/profile/lib/use-load-provider-profile'
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -27,6 +28,7 @@ export function ProfileScreen({
 	onPressEdit,
 	onPressDetails,
 }: ProfileScreenProps) {
+	useLoadProviderProfile(role)
 	const profile = useUserProfileStore(state => state.profiles[role])
 	const [isDetailsOpen, setIsDetailsOpen] = useState(false)
 	const [isEditOpen, setIsEditOpen] = useState(false)
