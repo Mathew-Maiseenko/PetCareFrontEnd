@@ -17,9 +17,9 @@ import { stepFormStyles } from '../shared/styles'
 export default function OwnerRegistrationStep() {
 	const { control, getValues, setError, clearErrors } =
 		useFormContext<RegistrationFormValues>()
-	const finishRegistration = useFinishRegistration()
+	const { finishRegistration, isSubmitting } = useFinishRegistration()
 
-	const handleCreate = () => {
+	const handleCreate = async () => {
 		const values = getValues()
 		const validation = validateOwnerStep({
 			petType: values.petType,
@@ -33,7 +33,7 @@ export default function OwnerRegistrationStep() {
 		}
 
 		clearErrors()
-		finishRegistration()
+		await finishRegistration()
 	}
 
 	return (
@@ -103,8 +103,8 @@ export default function OwnerRegistrationStep() {
 					)}
 				/>
 			</View>
-			<StyledButton full onPress={handleCreate}>
-				Создать
+			<StyledButton full onPress={handleCreate} disabled={isSubmitting}>
+				{isSubmitting ? 'Отправка' : 'Создать'}
 			</StyledButton>
 		</>
 	)

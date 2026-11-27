@@ -3,8 +3,7 @@ import { UserRole } from '@/entity/user/types'
 import { parseAge } from '../parsers/age'
 import { parseCost } from '../parsers/cost'
 import { parseExperienceYears } from '../parsers/experience'
-import { saveRegisteredUser } from '../storage/save-registered-user'
-import { RegisteredUserData, RegistrationPayload } from '../../types/stored-user'
+import { RegistrationPayload } from '../../types/stored-user'
 import { RegistrationFormValues } from './types'
 
 export const buildRegistrationPayload = (
@@ -53,24 +52,4 @@ export const buildRegistrationPayload = (
 	}
 
 	return null
-}
-
-export const completeRegistration = (
-	values: RegistrationFormValues,
-	role: UserRole,
-): RegisteredUserData | null => {
-	const data = buildRegistrationPayload(values, role)
-
-	if (!data) {
-		return null
-	}
-
-	const registeredUser: RegisteredUserData = {
-		...data,
-		registeredAt: new Date().toISOString(),
-	}
-
-	saveRegisteredUser(registeredUser)
-
-	return registeredUser
 }

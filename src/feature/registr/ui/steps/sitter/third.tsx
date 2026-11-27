@@ -16,9 +16,9 @@ import { stepFormStyles } from '../shared/styles'
 export default function SitterRegistrationStep() {
 	const { control, getValues, setError, clearErrors } =
 		useFormContext<RegistrationFormValues>()
-	const finishRegistration = useFinishRegistration()
+	const { finishRegistration, isSubmitting } = useFinishRegistration()
 
-	const handleCreate = () => {
+	const handleCreate = async () => {
 		const values = getValues()
 		const validation = validateSitterStep({
 			experience: values.experience,
@@ -36,7 +36,7 @@ export default function SitterRegistrationStep() {
 		}
 
 		clearErrors()
-		finishRegistration()
+		await finishRegistration()
 	}
 
 	return (
@@ -88,8 +88,8 @@ export default function SitterRegistrationStep() {
 					)}
 				/>
 			</View>
-			<StyledButton full onPress={handleCreate}>
-				Создать
+			<StyledButton full onPress={handleCreate} disabled={isSubmitting}>
+				{isSubmitting ? 'Отправка' : 'Создать'}
 			</StyledButton>
 		</>
 	)

@@ -14,9 +14,9 @@ import { stepFormStyles } from '../shared/styles'
 export default function HotelRegistrationStep() {
 	const { control, getValues, setError, clearErrors } =
 		useFormContext<RegistrationFormValues>()
-	const finishRegistration = useFinishRegistration()
+	const { finishRegistration, isSubmitting } = useFinishRegistration()
 
-	const handleCreate = () => {
+	const handleCreate = async () => {
 		const values = getValues()
 		const validation = validateHotelStep({
 			hotelName: values.hotelName,
@@ -35,7 +35,7 @@ export default function HotelRegistrationStep() {
 		}
 
 		clearErrors()
-		finishRegistration()
+		await finishRegistration()
 	}
 
 	return (
@@ -104,8 +104,8 @@ export default function HotelRegistrationStep() {
 					)}
 				/>
 			</View>
-			<StyledButton full onPress={handleCreate}>
-				Создать
+			<StyledButton full onPress={handleCreate} disabled={isSubmitting}>
+				{isSubmitting ? 'Отправка' : 'Создать'}
 			</StyledButton>
 		</>
 	)
