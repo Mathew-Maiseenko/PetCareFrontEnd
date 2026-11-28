@@ -5,15 +5,19 @@ import {
 	UserProfile,
 	UserRole,
 } from '@/entity/user/types'
+import { mapProfileResponseToUserProfile } from '@/feature/profile/lib/map-profile-response'
 import { applyStepErrors } from '@/feature/registr/lib/registration-form/apply-step-errors'
+import { updateProfileBasic } from '@/shared/api/profile'
+import { getApiErrorMessage } from '@/shared/api/get-api-error-message'
 import { StyledButton } from '@/shared/ui/Button'
 import CloseIcon from '@/shared/ui/Icons/Close'
 import TickIcon from '@/shared/ui/Icons/Tick'
 import { Colors } from '@/shared/styles'
 import { Href, router } from 'expo-router'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import {
+	Alert,
 	KeyboardAvoidingView,
 	Modal,
 	Platform,
@@ -23,7 +27,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { buildDisplayName, profileToFormValues } from '../lib/profile-to-form'
+import { profileToFormValues } from '../lib/profile-to-form'
 import {
 	ProfileEditFormValues,
 	validateProfileEditForm,
@@ -45,9 +49,14 @@ export function ProfileEditModal({
 	profile,
 	onClose,
 }: ProfileEditModalProps) {
-	const updateProviderProfile = useUserProfileStore(
-		state => state.updateProviderProfile,
+	const setProviderProfile = useUserProfileStore(
+		state => state.setProviderProfile,
 	)
+	const [isSaving, setIsSaving] = useState(false)
+
+	const providerProfile = profile as UserProfile
+	const isProviderApiRole =
+		role === UserRole.PET_NURSE || role === UserRole.PET_HOTEL
 
 	const {
 		control,
@@ -70,8 +79,11 @@ export function ProfileEditModal({
 		}
 	}, [visible, profile, reset])
 
-	const handleSave = (values: ProfileEditFormValues) => {
-		const validation = validateProfileEditForm(values)
+	const handleSave = async (values: ProfileEditFormValues) => {
+		const validation = validateProfileEditForm(
+			values,
+			providerProfile.country,
+		)
 
 		if (!validation.isValid) {
 			applyStepErrors(setError, validation.errors)
@@ -80,15 +92,31 @@ export function ProfileEditModal({
 
 		clearErrors()
 
-		updateProviderProfile(role, {
-			firstName: values.firstName.trim(),
-			birthDate: values.birthDate.trim(),
-			phone: values.phone.trim(),
-			avatarUri: values.avatarUri,
-			name: buildDisplayName(values.firstName),
-		})
+		if (!isProviderApiRole) {
+			onClose()
+			return
+		}
 
-		onClose()
+		setIsSaving(true)
+		try {
+			const dto = await updateProfileBasic(
+				{
+					firstName: values.firstName.trim(),
+					birthDate: values.birthDate.trim() || undefined,
+					phone: values.phone.trim(),
+				},
+				values.avatarUri,
+			)
+			setProviderProfile(role, mapProfileResponseToUserProfile(dto))
+			onClose()
+		} catch (error) {
+			Alert.alert(
+				'Ошибка',
+				getApiErrorMessage(error, 'Не удалось сохранить профиль'),
+			)
+		} finally {
+			setIsSaving(false)
+		}
 	}
 
 	const handleOpenProfileSetup = () => {
@@ -122,10 +150,11 @@ export function ProfileEditModal({
 						</Pressable>
 						<Pressable
 							onPress={handleSubmit(handleSave)}
+							disabled={isSaving}
 							hitSlop={8}
 							style={({ pressed }) => [
 								profileEditStyles.headerButtonRight,
-								pressed && { opacity: 0.6 },
+								(pressed || isSaving) && { opacity: 0.6 },
 							]}
 						>
 							<TickIcon

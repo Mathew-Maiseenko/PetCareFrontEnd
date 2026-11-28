@@ -1,10 +1,11 @@
-import { UserProfile } from '../types'
+import { UserCountry, UserProfile } from '../types'
 
 export const createEmptyProviderProfile = (): UserProfile => ({
 	name: '',
 	firstName: '',
 	birthDate: '',
 	phone: '',
+	country: UserCountry.Russia,
 	avatarUri: null,
 	description: '',
 	fullDescription: '',

@@ -19,6 +19,7 @@ export type UserProfile = {
 	firstName: string
 	birthDate: string
 	phone: string
+	country: UserCountry
 	avatarUri: string | null
 	description: string
 	fullDescription: string

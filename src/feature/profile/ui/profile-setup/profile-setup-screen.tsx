@@ -1,7 +1,9 @@
 import { useUserProfileStore } from '@/entity/user/model'
 import { ProviderRole } from '@/entity/user/types'
-import { buildDescriptionPreview } from '@/feature/profile/lib/profile-setup/description-preview'
+import { mapProfileResponseToUserProfile } from '@/feature/profile/lib/map-profile-response'
 import { profileToSetupValues } from '@/feature/profile/lib/profile-setup/profile-to-setup'
+import { updateProfileDetails } from '@/shared/api/profile'
+import { getApiErrorMessage } from '@/shared/api/get-api-error-message'
 import {
 	ProfileSetupFormValues,
 	ProfileSetupStep,
@@ -14,7 +16,7 @@ import StepIndicator from '@/shared/ui/StepIndicator'
 import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
-import { Pressable, View } from 'react-native'
+import { Alert, Pressable, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { CitiesStep } from './cities-step'
@@ -30,10 +32,11 @@ type ProfileSetupScreenProps = {
 
 export function ProfileSetupScreen({ role }: ProfileSetupScreenProps) {
 	const profile = useUserProfileStore(state => state.profiles[role])
-	const updateProviderProfile = useUserProfileStore(
-		state => state.updateProviderProfile,
+	const setProviderProfile = useUserProfileStore(
+		state => state.setProviderProfile,
 	)
 	const [currentStep, setCurrentStep] = useState<ProfileSetupStep>(0)
+	const [isSubmitting, setIsSubmitting] = useState(false)
 
 	const methods = useForm<ProfileSetupFormValues>({
 		defaultValues: profileToSetupValues(profile),
@@ -60,34 +63,41 @@ export function ProfileSetupScreen({ role }: ProfileSetupScreenProps) {
 		}
 	}
 
-	const persistSkillsStep = (values: ProfileSetupFormValues) => {
-		updateProviderProfile(role, { services: values.skills })
-	}
-
-	const persistCitiesStep = (values: ProfileSetupFormValues) => {
-		updateProviderProfile(role, { workCities: values.cities })
-	}
-
-	const handleNext = methods.handleSubmit(values => {
+	const handleNext = methods.handleSubmit(() => {
 		if (currentStep === 0) {
-			persistSkillsStep(values)
 			setCurrentStep(1)
 			return
 		}
 
 		if (currentStep === 1) {
-			persistCitiesStep(values)
 			setCurrentStep(2)
 		}
 	})
 
-	const handleCreate = methods.handleSubmit(values => {
+	const handleCreate = methods.handleSubmit(async values => {
 		const fullDescription = values.aboutDescription.trim()
-		updateProviderProfile(role, {
-			fullDescription,
-			description: buildDescriptionPreview(fullDescription),
-		})
-		router.back()
+		if (!fullDescription) {
+			Alert.alert('Ошибка', 'Заполните описание')
+			return
+		}
+
+		setIsSubmitting(true)
+		try {
+			const dto = await updateProfileDetails({
+				services: values.skills,
+				workCities: values.cities,
+				fullDescription,
+			})
+			setProviderProfile(role, mapProfileResponseToUserProfile(dto))
+			router.back()
+		} catch (error) {
+			Alert.alert(
+				'Ошибка',
+				getApiErrorMessage(error, 'Не удалось сохранить профиль'),
+			)
+		} finally {
+			setIsSubmitting(false)
+		}
 	})
 
 	return (
@@ -154,7 +164,7 @@ export function ProfileSetupScreen({ role }: ProfileSetupScreenProps) {
 						</StyledButton>
 					) : null}
 					{currentStep === TOTAL_STEPS - 1 ? (
-						<StyledButton full onPress={handleCreate}>
+						<StyledButton full onPress={handleCreate} disabled={isSubmitting}>
 							Создать
 						</StyledButton>
 					) : null}

@@ -15,11 +15,11 @@ export type ProfileEditFormValues = {
 	avatarUri: string | null
 }
 
-export const validateProfileEditForm = ({
-	firstName,
-	phone,
-}: Pick<ProfileEditFormValues, 'firstName' | 'phone'>): FieldsValidationResult<ProfileEditField> =>
+export const validateProfileEditForm = (
+	{ firstName, phone }: Pick<ProfileEditFormValues, 'firstName' | 'phone'>,
+	country: UserCountry,
+): FieldsValidationResult<ProfileEditField> =>
 	collectFieldErrors([
 		['firstName', validateName(firstName)],
-		['phone', validatePhone(phone, UserCountry.Belarus)],
+		['phone', validatePhone(phone, country)],
 	])

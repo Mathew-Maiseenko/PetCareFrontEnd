@@ -1,6 +1,7 @@
 import { useUserProfileStore } from '@/entity/user/model'
 import {
 	ProviderRole,
+	UserCountry,
 	UserOwnerProfile,
 	UserProfile,
 	UserRole,
@@ -71,7 +72,7 @@ export function ProfilePetownerEditModal({
 	}, [visible, profile, reset])
 
 	const handleSave = (values: ProfileEditFormValues) => {
-		const validation = validateProfileEditForm(values)
+		const validation = validateProfileEditForm(values, UserCountry.Belarus)
 
 		if (!validation.isValid) {
 			applyStepErrors(setError, validation.errors)

@@ -1,5 +1,9 @@
-import { UserProfile } from '@/entity/user/types'
+import { UserCountry, UserProfile } from '@/entity/user/types'
+import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
 import { ProfileResponseDto } from '@/shared/api/types'
+
+const mapCountry = (country: string): UserCountry =>
+	country === UserCountry.Belarus ? UserCountry.Belarus : UserCountry.Russia
 
 export const mapProfileResponseToUserProfile = (
 	dto: ProfileResponseDto,
@@ -8,7 +12,8 @@ export const mapProfileResponseToUserProfile = (
 	firstName: dto.firstName?.trim() ? dto.firstName : (dto.name ?? ''),
 	birthDate: dto.birthDate ?? '',
 	phone: dto.phone,
-	avatarUri: dto.avatarUri,
+	country: mapCountry(dto.country),
+	avatarUri: resolveApiMediaUrl(dto.avatarUri),
 	description: dto.description ?? '',
 	fullDescription: dto.fullDescription ?? dto.description ?? '',
 	rating: dto.rating ?? 0,

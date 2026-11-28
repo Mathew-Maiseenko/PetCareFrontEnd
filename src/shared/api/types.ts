@@ -14,6 +14,18 @@ export type AuthResponseDto = {
 	user: AuthUserDto
 }
 
+export type ProfileBasicUpdateDto = {
+	firstName: string
+	birthDate?: string
+	phone: string
+}
+
+export type ProfileDetailsUpdateDto = {
+	services: string[]
+	workCities: string[]
+	fullDescription: string
+}
+
 export type ProfileResponseDto = {
 	role: UserRole
 	phone: string
