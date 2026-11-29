@@ -1,5 +1,6 @@
 import { View, Text, Image, StyleSheet, Pressable } from 'react-native'
 import { Colors, Fonts } from '@/shared/styles'
+import { router } from 'expo-router'
 
 const mockSitters = [
 	{ id: '1', name: 'Павел', role: 'Зооняня', avatar: 'https://i.pravatar.cc/150?img=11' },
@@ -18,7 +19,7 @@ export default function SitterList() {
 			{mockSitters.map((person) => (
 				<Pressable 
 					key={person.id} 
-					style={({ pressed }) => [styles.personRow, pressed && styles.pressed]}
+					style={styles.personRow} onPress={() => router.push('/pet-owner/specialist')}
 				>
 					<Image source={{ uri: person.avatar }} style={styles.avatar} />
 					<View style={styles.personInfo}>
@@ -47,9 +48,6 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		marginBottom: 21,
-	},
-	pressed: {
-		opacity: 0.7,
 	},
 	avatar: {
 		width: 59,

@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TextInput, Pressable } from 'react-native'
+import { View, Text, StyleSheet, TextInput, Pressable, ScrollView } from 'react-native'
 import { router } from 'expo-router'
 import { Colors, Fonts } from '@/shared/styles'
 import CloseIcon from '@/shared/ui/Icons/CloseInInput'
@@ -6,11 +6,14 @@ import { StyledButton } from '@/shared/ui/Button'
 import { StyledToggle } from '@/shared/ui/Toggle'
 import Checkbox from '@/shared/ui/Checkbox'
 import { useState } from 'react'
+import { DatePickerModal } from './datePickerModal'
 
 export function FiltersScreen() {
     const [hasEducation, setHasEducation] = useState(false)
     const [isSitter, setIsSitter] = useState(false)
     const [isHotel, setIsHotel] = useState(false)
+    const [selectedDate, setSelectedDate] = useState<string | null>(null)
+    const [isDatePickerVisible, setIsDatePickerVisible] = useState(false)
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -20,7 +23,7 @@ export function FiltersScreen() {
                 </Pressable>
             </View>
 
-            <View>
+            <ScrollView showsVerticalScrollIndicator={false}>
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Цена, бел. руб.</Text>
                     <View style={styles.row}>
@@ -31,6 +34,19 @@ export function FiltersScreen() {
                         <View style={styles.inputBlock}>
                             <Text style={styles.label}>до</Text>
                             <TextInput style={styles.input} placeholder="99 999" keyboardType="numeric" />
+                        </View>
+                    </View>
+                </View>
+
+                <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Нужная дата</Text>
+                    <View style={styles.row}>
+                        <View style={styles.inputBlock}>
+                            <Pressable style={styles.input} onPress={() => setIsDatePickerVisible(true)}>
+                                <Text style={[styles.inputText, !selectedDate && styles.placeholderText]}>
+                                    {selectedDate || 'дд.мм.гггг'} 
+                                </Text>
+                            </Pressable>
                         </View>
                     </View>
                 </View>
@@ -70,13 +86,18 @@ export function FiltersScreen() {
                     onValueChange={setHasEducation} 
                     />
                 </View>
-            </View>
+            </ScrollView>
 
             <View style={styles.footer}>
                 <StyledButton full onPress={() => router.back()}>
                     Применить
                 </StyledButton>
             </View>
+            <DatePickerModal visible={isDatePickerVisible} onClose={() => setIsDatePickerVisible(false)} onConfirm={(date) => {
+                setSelectedDate(date) 
+                setIsDatePickerVisible(false)
+            }}
+            title="Нужная дата"/>
         </View>
     )
 }
@@ -101,7 +122,7 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.sansBold
     },
     section: {
-        marginBottom: 50,
+        marginBottom: 35,
     },
     sectionTitle: {
         fontSize: 20,
@@ -126,21 +147,21 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: Colors.placeholder,
         borderRadius: 11,
-        height: 40,
+        height: 50,
         paddingHorizontal: 12,
         fontSize: 15,
         fontFamily: Fonts.sans,
-        color: Colors.textPrimary
-
+        color: Colors.textPrimary,
+        justifyContent: 'center',
     },
     checkSection: {
-        marginTop: 25,
+        marginTop: 15,
     },
     checkboxRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 23,
+        marginBottom: 12,
     },
     text: {
         fontSize: 18,
@@ -148,6 +169,14 @@ const styles = StyleSheet.create({
         color: Colors.textPrimary,
     },
     footer: {
-        marginTop: 'auto',
+        marginTop: 5,
+    },
+    inputText: {
+        fontSize: 15,
+        fontFamily: Fonts.sans,
+        color: Colors.textPrimary,
+    },
+    placeholderText: {
+        color: Colors.placeholder,
     },
 })
