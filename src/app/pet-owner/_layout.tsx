@@ -1,17 +1,20 @@
+import { OwnerServiceReviewProvider } from '@/feature/owner-service-review/model/owner-service-review-provider'
 import { RoleTabBar } from '@/shared/ui/RoleTabBar'
-import { Slot } from 'expo-router'
-import { View, StyleSheet } from 'react-native'
 import { Colors } from '@/shared/styles'
+import { Slot } from 'expo-router'
+import { StyleSheet, View } from 'react-native'
 
 export default function PetOwnerLayout() {
-    return (
-        <View style={styles.container}>
-            <View style={styles.content}>
-                <Slot />
-            </View>
-            <RoleTabBar />
-        </View>
-    )
+	return (
+		<OwnerServiceReviewProvider>
+			<View style={styles.container}>
+				<View style={styles.content}>
+					<Slot />
+				</View>
+				<RoleTabBar />
+			</View>
+		</OwnerServiceReviewProvider>
+	)
 }
 
 const styles = StyleSheet.create({
