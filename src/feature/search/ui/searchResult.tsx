@@ -1,27 +1,63 @@
-import { View, Text, Image, StyleSheet, Pressable } from 'react-native'
+import { View, Text, Image, StyleSheet, Pressable, ActivityIndicator } from 'react-native'
 import { Colors, Fonts } from '@/shared/styles'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
+import { searchMasters, MasterSearchDto } from '../api/service-search'
+import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
+import { useEffect, useState } from 'react'
 
-const mockResults = [
-	{ id: '1', name: 'Павел', role: 'Зооняня', avatar: 'https://i.pravatar.cc/150?img=11' },
-	{ id: '2', name: 'Пробел', role: 'Зооняня', avatar: 'https://i.pravatar.cc/150?img=12' },
-	{ id: '3', name: 'Александра', role: 'Зооняня', avatar: 'https://i.pravatar.cc/150?img=5' },
-	{ id: '4', name: 'Алена', role: 'Зооняня', avatar: 'https://i.pravatar.cc/150?img=25' },
-]
-
+const getRoleName = (role: string) => {
+    if (role === 'pet_nurse') {
+		return 'Зооняня';
+	}
+    if (role === 'pet_hotel') {
+		return 'Зоогостиница';
+	}
+    return role;
+};
+const DEFAULT_AVATAR = require('@/assets/images/default_avatar.png');
 
 export function SearchResults() {
+	const { q } = useLocalSearchParams()
+	const [results, setResults] = useState<MasterSearchDto[]>([])
+    const [loading, setLoading] = useState(true)
+
+	useEffect(() => {
+        searchMasters(q as string)
+            .then(data => {
+                setResults(data)
+                setLoading(false)
+            })
+            .catch(err => {
+                console.error('Ошибка поиска', err)
+                setLoading(false)
+            })
+    }, [q])
+
+	if (loading) {
+        return <ActivityIndicator style={{ marginTop: 20 }} />
+    }
+
+    if (results.length === 0) {
+        return <Text style={styles.emptyText}>Ничего не найдено</Text>
+    }
+
 	return (
 		<View style={styles.container}>
-			{mockResults.map((person) => (
-				<Pressable key={person.id} style={styles.personRow} onPress={() => router.push('/pet-owner/specialist')}>
-					<Image source={{ uri: person.avatar }} style={styles.avatar} />
+			{results.map((person) => {
+				let avatarSource = DEFAULT_AVATAR;
+                if (person.avatar) {
+                    avatarSource = { uri: resolveApiMediaUrl(person.avatar) || '' };
+                }
+				return (
+				<Pressable key={person.id} style={styles.personRow} onPress={() => router.push(`/pet-owner/specialist?id=${person.id}`)}>
+					<Image source={avatarSource} style={styles.avatar} />
 					<View style={styles.info}>
 						<Text style={styles.name}>{person.name}</Text>
-						<Text style={styles.role}>{person.role}</Text>
+						<Text style={styles.role}>{getRoleName(person.role)}</Text>
 					</View>
 				</Pressable>
-			))}
+			)
+			})}
 		</View>
 	)
 }
@@ -56,4 +92,11 @@ const styles = StyleSheet.create({
 		fontFamily: Fonts.sans,
         color: Colors.textSecondary,
     },
+	emptyText: {
+        textAlign: 'center',
+        marginTop: 20,
+        fontSize: 16,
+        fontFamily: Fonts.sans,
+        color: Colors.placeholder
+    }
 })
