@@ -17,12 +17,51 @@ const getRoleName = (role: string) => {
 const DEFAULT_AVATAR = require('@/assets/images/default_avatar.png');
 
 export function SearchResults() {
-	const { q } = useLocalSearchParams()
+	const params = useLocalSearchParams()
+	const q = params.q as string
+    const role = params.role as string
+    const priceFrom = params.priceFrom as string
+    const priceTo = params.priceTo as string
+    const expFrom = params.experienceFrom as string
+    const expTo = params.experienceTo as string
+    const education = params.education as string
+    const date = params.date as string
+    const contract = params.contract as string
+    const sort = params.sort as string
 	const [results, setResults] = useState<MasterSearchDto[]>([])
     const [loading, setLoading] = useState(true)
 
 	useEffect(() => {
-        searchMasters(q as string)
+		if (!q && !role && !priceFrom && !date && !contract) {
+            setResults([]);
+            setLoading(false);
+            return;
+        }
+		let pFrom: number | undefined = undefined;
+        if (priceFrom) {
+			pFrom = Number(priceFrom);
+		}
+        let pTo: number | undefined = undefined;
+        if (priceTo) {
+			pTo = Number(priceTo);
+		}
+        let eFrom: number | undefined = undefined;
+        if (expFrom) {
+			eFrom = Number(expFrom);
+		}
+        let eTo: number | undefined = undefined;
+        if (expTo) {
+			eTo = Number(expTo);
+		}
+        let hasEducation = false;
+        if (education === 'true') {
+			hasEducation = true;
+		}
+        let hasContract = false;
+        if (contract === 'true') {
+			hasContract = true;
+		}
+        searchMasters({query: q, role: role, priceFrom: pFrom, priceTo: pTo, experienceFrom: eFrom, experienceTo: eTo, education: hasEducation, date: date, contract: hasContract, sort: sort})
             .then(data => {
                 setResults(data)
                 setLoading(false)
@@ -31,7 +70,7 @@ export function SearchResults() {
                 console.error('Ошибка поиска', err)
                 setLoading(false)
             })
-    }, [q])
+    }, [q, role, priceFrom, priceTo, expFrom, expTo, education, date, contract, sort])
 
 	if (loading) {
         return <ActivityIndicator style={{ marginTop: 20 }} />

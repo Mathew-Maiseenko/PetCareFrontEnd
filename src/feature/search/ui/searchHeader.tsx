@@ -27,5 +27,9 @@ const styles = StyleSheet.create({
 		fontSize: 24,
         fontFamily: Fonts.sansBold,
 		color: Colors.textPrimary,
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        textAlign: 'center'
 	},
 })

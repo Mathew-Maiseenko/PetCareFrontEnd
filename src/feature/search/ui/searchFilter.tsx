@@ -2,42 +2,112 @@ import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native'
 import { Colors, Fonts } from '@/shared/styles'
 import SortIcon from '@/shared/ui/Icons/Sort'
 import FilterIcon from '@/shared/ui/Icons/Filter'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 
 export function SearchFilters() {
-    const [activeTag, setActiveTag] = useState('Акции')
+    const { q, role, priceFrom, priceTo, experienceFrom, experienceTo, education, date, contract, sort } = useLocalSearchParams()
+    const handleFilterPress = (newRole?: string, newContract?: string, newSort?: string) => {
+        const params = new URLSearchParams()
+        
+        if (q) {
+            params.append('q', q as string)
+        }
+        if (priceFrom) {
+            params.append('priceFrom', priceFrom as string)
+        }
+        if (priceTo) {
+            params.append('priceTo', priceTo as string)
+        }
+        if (experienceFrom) {
+            params.append('experienceFrom', experienceFrom as string)
+        }
+        if (experienceTo) {
+            params.append('experienceTo', experienceTo as string)
+        }
+        if (education === 'true') {
+            params.append('education', 'true')
+        }
+        if (date) {
+            params.append('date', date as string)
+        }
+        if (newRole) {
+            params.append('role', newRole)
+        }
+        if (newContract) {
+            params.append('contract', newContract)
+        }
+        if (newSort) {
+            params.append('sort', newSort)
+        }
+        router.push(`/pet-owner/search?${params.toString()}`)
+    }
+
+    const handleOpenFilters = () => {
+        const params = new URLSearchParams()
+        if (q) {
+            params.append('q', q as string)
+        }
+        if (role) {
+            params.append('role', role as string)
+        }
+        if (priceFrom) {
+            params.append('priceFrom', priceFrom as string)
+        }
+        if (priceTo) {
+            params.append('priceTo', priceTo as string)
+        }
+        if (experienceFrom) {
+            params.append('experienceFrom', experienceFrom as string)
+        }
+        if (experienceTo) {
+            params.append('experienceTo', experienceTo as string)
+        }
+        if (education === 'true') {
+            params.append('education', 'true')
+        }
+        if (date) {
+            params.append('date', date as string)
+        }
+        if (contract === 'true') {
+            params.append('contract', 'true')
+        }
+        if (sort) {
+            params.append('sort', sort as string)
+        }
+        router.push(`/pet-owner/search/filter?${params.toString()}`)
+    }
     return (
         <View style={styles.container}>
             <View style={styles.topRow}>
-                <Pressable style={styles.row}>
+                <Pressable style={styles.row} onPress={() => handleFilterPress(undefined, undefined, 'popular')}>
                     <SortIcon/>
 					<Text style={[styles.text, { marginLeft: 8 }]}>Популярные</Text>
                 </Pressable>
-                <Pressable style={styles.row} onPress={() => router.push('/pet-owner/search/filter')}>
+                <Pressable style={styles.row} onPress={handleOpenFilters}>
 					<FilterIcon/>
 					<Text style={[styles.text, { marginLeft: 8 }]}>Фильтры</Text>
 				</Pressable>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 24 }}>
 				<Pressable 
-                    onPress={() => setActiveTag('Акции')} 
-                    style={[styles.tag, activeTag === 'Акции' && styles.tagActive]}>
+                    onPress={() => handleFilterPress()} 
+                    style={[styles.tag, !role && !contract && styles.tagActive]}>
                     <Text style={styles.tagText}>Акции</Text>
                 </Pressable>
 				<Pressable 
-                    onPress={() => setActiveTag('Зооняня')} 
-                    style={[styles.tag, activeTag === 'Зооняня' && styles.tagActive]}>
+                    onPress={() => handleFilterPress('pet_nurse')} 
+                    style={[styles.tag, role === 'pet_nurse' && styles.tagActive]}>
                     <Text style={styles.tagText}>Зооняня</Text>
                 </Pressable>
 				<Pressable 
-                    onPress={() => setActiveTag('Зоогостиница')} 
-                    style={[styles.tag, activeTag === 'Зоогостиница' && styles.tagActive]}>
+                    onPress={() => handleFilterPress('pet_hotel')} 
+                    style={[styles.tag, role === 'pet_hotel' && styles.tagActive]}>
                     <Text style={styles.tagText}>Зоогостинница</Text>
                 </Pressable>
 				<Pressable 
-                    onPress={() => setActiveTag('По договору')} 
-                    style={[styles.tag, activeTag === 'По договору' && styles.tagActive]}>
+                    onPress={() => handleFilterPress(undefined, 'true')} 
+                    style={[styles.tag, contract === 'true' && styles.tagActive]}>
                     <Text style={styles.tagText}>По договору</Text>
                 </Pressable>
 			</ScrollView>
