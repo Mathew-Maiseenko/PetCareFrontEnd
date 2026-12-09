@@ -1,15 +1,37 @@
-import { FlatList, Image, View, StyleSheet, Dimensions } from 'react-native'
+import { FlatList, Image, View, StyleSheet, Dimensions, ActivityIndicator } from 'react-native'
+import { fetchBanners, BannerDto } from '../api/service-banners'
+import { useEffect, useState } from 'react'
 
 const { width } = Dimensions.get('window')
 const BANNER_WIDTH = width * 0.88 
 const SPACING = 12
-const banners = [
-	{ id: '1', image: require('@/assets/images/banner2.png') },
-	{ id: '2', image: require('@/assets/images/banner.png') },
-	{ id: '3', image: require('@/assets/images/banner3.png') },
-]
+const LOCAL_BANNERS: Record<string, any> = {
+	'banner.jpg': require('@/assets/images/banner.png'),
+	'banner2.jpg': require('@/assets/images/banner2.png'),
+	'banner3.jpg': require('@/assets/images/banner3.png'),
+}
 
 export default function BannerCarousel() {
+	const [banners, setBanners] = useState<BannerDto[]>([])
+	const [loading, setLoading] = useState(true)
+	useEffect(() => {
+		fetchBanners()
+			.then(data => {
+				setBanners(data)
+				setLoading(false)
+			})
+			.catch(err => {
+				console.error('Ошибка загрузки баннеров', err)
+				setLoading(false)
+			})
+	}, [])
+	if (loading) {
+		return <ActivityIndicator style={{ marginTop: 40 }} />
+	}
+
+	if (banners.length === 0) {
+		return null
+	}
 	return (
 		<View style={styles.container}>
 			<FlatList
@@ -27,15 +49,18 @@ export default function BannerCarousel() {
 				contentContainerStyle={{ 
 					paddingHorizontal: (width - BANNER_WIDTH) / 2 
 				}}
-				renderItem={({ item }) => (
-					<View style={styles.bannerWrapper}>
+				renderItem={({ item }) => {
+					const imageSource = LOCAL_BANNERS[item.imageUrl] || LOCAL_BANNERS['banner.jpg']
+					return (
+						<View style={styles.bannerWrapper}>
 						<Image 
-							source={item.image} 
+							source={imageSource}
 							style={styles.bannerImage} 
 							resizeMode='cover' 
 						/>
 					</View>
-				)}
+					)
+				}}
 				keyExtractor={(item) => item.id}
 			/>
 		</View>
