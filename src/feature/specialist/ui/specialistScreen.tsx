@@ -1,5 +1,5 @@
-import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native'
-import { useState } from 'react'
+import { View, Text, ScrollView, StyleSheet, Pressable, ActivityIndicator, Image } from 'react-native'
+import { useState, useEffect } from 'react'
 import { Colors, Fonts } from '@/shared/styles'
 import { ProfileDescriptionCard } from '@/feature/profile/ui/profile-description-card'
 import { ProfileIdentity } from '@/feature/profile/ui/profile-identity'
@@ -11,26 +11,69 @@ import { SpecialistCalendar } from './specialistCalendar'
 import { SpecialistFooter } from './specialistFooter'
 import SpecialistMenuSheet from './specialistMenuSheet'
 import { CalendarSheet } from './calendarSheet'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
+import { fetchMasterDetails, MasterDetailsDto } from '../api/service-specialist'
+import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
+import { UserProfile, UserCountry } from '@/entity/user/types'
 
-const MOCK_PROFILE = {
-    name: 'Алена',
-    phone: '+375331264217',
-    services: ['Грумминг', 'дрессировка', 'социализация животных'],
-    workCity: 'Минск',
-    priceFrom: '10',
-    fullDescription: 'Я искренне люблю животных и ответственно подхожу к их безопасности и комфорту. Учитываю все ваши пожелания, особенности питомца и его режим. В ваше отсутствие я обеспечу заботу, прогулки, игры и соблюдение всех привычных правил. Вы всегда будете в курсе дня благодаря фото, видео и оперативной связи. Моя цель — ваше спокойствие и уверенность, что ваш любимец в надёжных руках.',
-    avatarUri: 'https://i.pravatar.cc/300?img=9',
-    firstName: 'Алена',
-    birthDate: '01.01.2000',
-    rating: 5.0,
-    reviewsCount: 12,
-} as any
+const getRoleName = (role: string) => {
+    if (role === 'pet_nurse') {
+		return 'Зооняня';
+	}
+    if (role === 'pet_hotel') {
+		return 'Зоогостиница';
+	}
+    return role;
+};
+const defaultAvatarSource = Image.resolveAssetSource(require('@/assets/images/default_avatar.png'));
+const defaultAvatarUrl = defaultAvatarSource.uri;
 export function SpecialistScreen() {
+    const { id } = useLocalSearchParams()
     const [isInfoOpen, setIsInfoOpen] = useState(false)
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isCalendarOpen, setIsCalendarOpen] = useState(false)
     const [headerHeight, setHeaderHeight] = useState(0) 
+    const [master, setMaster] = useState<MasterDetailsDto | null>(null)
+    const [loading, setLoading] = useState(true)
+    useEffect(() => {
+        if (!id) return;
+        fetchMasterDetails(id as string)
+            .then(data => {
+                setMaster(data)
+                setLoading(false)
+            })
+            .catch(err => {
+                console.error('Ошибка загрузки карточки', err)
+                setLoading(false)
+            })
+    }, [id])
+
+    if (loading) {
+        return <ActivityIndicator style={{ flex: 1, justifyContent: 'center' }} />
+    }
+
+    if (!master) {
+        return <Text style={{ textAlign: 'center', marginTop: 50 }}>Специалист не найден</Text>
+    }
+    const profileForSheet: UserProfile = {
+        name: master.name,
+        firstName: master.name,
+        birthDate: '',
+        phone: master.phone,
+        country: UserCountry.Russia,
+        avatarUri: master.avatar || null,
+        description: master.description || '',
+        fullDescription: master.description || '',
+        rating: master.rating,
+        reviewsCount: 0,
+        services: master.services || [],
+        workCities: master.city ? [master.city] : [],
+        priceFrom: Number(master.price || 0),
+    }
+    let avatarUrl = defaultAvatarUrl;
+    if (master.avatar) {
+        avatarUrl = resolveApiMediaUrl(master.avatar) || defaultAvatarUrl;
+    }
     return (
         <View style={styles.container}>
             <View style={styles.fixedHeader} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
@@ -39,20 +82,20 @@ export function SpecialistScreen() {
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight - 50 }]}>
                 <View style={[styles.card, styles.headerCard]}>
                     <ProfileIdentity 
-                        name="АЛЕНА" 
-                        roleLabel="Зооняня" 
-                        avatarUri="https://i.pravatar.cc/300?img=9" 
+                        name={master.name.toUpperCase()}
+                        roleLabel={getRoleName(master.role)}
+                        avatarUri={avatarUrl}
                     />
                 </View>
                 <View style={{ marginBottom: 8 }}>
                     <ProfileDescriptionCard 
-                        description="Я искренне люблю животных, ответственно подхожу к их безопасности и комфорту. Учитываю все..."
+                        description={master.description || 'Описание отсутствует'}
                         onPressDetails={() => setIsInfoOpen(true)}
                     />
                 </View>
-                <Pressable style={styles.card} onPress={() => router.push('/pet-owner/reviews')}>
+                <Pressable style={styles.card} onPress={() => router.push(`/pet-owner/reviews?id=${master.id}`)}>
                     <Text style={styles.sectionTitle}>Отзывы</Text>
-                    <SpecialistRating rating={5.0} />
+                    <SpecialistRating rating={master.rating} />
                 </Pressable>
                 <Pressable style={styles.calendarCard} onPress={() => setIsCalendarOpen(true)}>
                     <View style={styles.calendarHeader}>
@@ -66,11 +109,11 @@ export function SpecialistScreen() {
 
             </ScrollView>
 
-            <SpecialistFooter price="10 бел. р. /час" />
+            <SpecialistFooter price={`${master.price} бел. р. /час`} />
             <ProfileDetailsSheet 
                 visible={isInfoOpen} 
                 onClose={() => setIsInfoOpen(false)} 
-                profile={MOCK_PROFILE} 
+                profile={profileForSheet} 
             />
             <SpecialistMenuSheet 
                 visible={isMenuOpen} 
