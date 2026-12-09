@@ -28,6 +28,7 @@ export function SearchResults() {
     const date = params.date as string
     const contract = params.contract as string
     const sort = params.sort as string
+	const city = params.city as string
 	const [results, setResults] = useState<MasterSearchDto[]>([])
     const [loading, setLoading] = useState(true)
 
@@ -61,7 +62,7 @@ export function SearchResults() {
         if (contract === 'true') {
 			hasContract = true;
 		}
-        searchMasters({query: q, role: role, priceFrom: pFrom, priceTo: pTo, experienceFrom: eFrom, experienceTo: eTo, education: hasEducation, date: date, contract: hasContract, sort: sort})
+        searchMasters({query: q, role: role, priceFrom: pFrom, priceTo: pTo, experienceFrom: eFrom, experienceTo: eTo, education: hasEducation, date: date, contract: hasContract, sort: sort, city: city})
             .then(data => {
                 setResults(data)
                 setLoading(false)
@@ -70,7 +71,7 @@ export function SearchResults() {
                 console.error('Ошибка поиска', err)
                 setLoading(false)
             })
-    }, [q, role, priceFrom, priceTo, expFrom, expTo, education, date, contract, sort])
+    }, [q, role, priceFrom, priceTo, expFrom, expTo, education, date, contract, sort, city])
 
 	if (loading) {
         return <ActivityIndicator style={{ marginTop: 20 }} />

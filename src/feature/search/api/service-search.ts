@@ -20,6 +20,7 @@ export type SearchParams = {
     contract?: boolean;
     date?: string;
     sort?: string;
+    city?: string;
 };
 
 export const searchMasters = async (params: SearchParams): Promise<MasterSearchDto[]> => {
@@ -53,6 +54,9 @@ export const searchMasters = async (params: SearchParams): Promise<MasterSearchD
     }
     if (params.sort) {
         cleanParams.sort = params.sort;
+    }
+    if (params.city) {
+        cleanParams.city = params.city;
     }
     const { data } = await apiClient.get<MasterSearchDto[]>('/masters', {
         params: cleanParams,

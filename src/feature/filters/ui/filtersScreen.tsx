@@ -1,4 +1,5 @@
 import { View, Text, StyleSheet, TextInput, Pressable, ScrollView } from 'react-native'
+import { CitiesPickerSheet } from '@/feature/profile/ui/profile-setup/cities-picker-sheet'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Colors, Fonts } from '@/shared/styles'
 import CloseIcon from '@/shared/ui/Icons/CloseInInput'
@@ -9,8 +10,9 @@ import { useState } from 'react'
 import { DatePickerModal } from './datePickerModal'
 import BackArrowIcon from '@/shared/ui/Icons/BackButton'
 
+const CITIES = ['Минск', 'Брест', 'Пинск', 'Могилев', 'Гомель', 'Витебск', 'Гродно'];
 export function FiltersScreen() {
-    const { q, role, priceFrom, priceTo, experienceFrom, experienceTo, education, date, contract, sort } = useLocalSearchParams()
+    const { q, role, priceFrom, priceTo, experienceFrom, experienceTo, education, date, contract, sort, city } = useLocalSearchParams()
     const [isSitter, setIsSitter] = useState(role === 'pet_nurse')
     const [isHotel, setIsHotel] = useState(role === 'pet_hotel')
     const [hasEducation, setHasEducation] = useState(education === 'true')
@@ -20,6 +22,14 @@ export function FiltersScreen() {
     const [priceToInput, setPriceToInput] = useState(priceTo as string || '')
     const [expFromInput, setExpFromInput] = useState(experienceFrom as string || '')
     const [expToInput, setExpToInput] = useState(experienceTo as string || '')
+    const [selectedCities, setSelectedCities] = useState<string[]>(() => {
+        if (city) {
+            const cityParam = city as string;
+            return cityParam.split(',');
+        }
+        return [];
+    });
+    const [isCityPickerVisible, setIsCityPickerVisible] = useState(false)
     const hasActiveFilters = role !== undefined || priceFrom !== undefined || priceTo !== undefined || experienceFrom !== undefined || experienceTo !== undefined || 
         education === 'true' || date !== undefined || contract === 'true';
     const handleApply = () => {
@@ -63,6 +73,14 @@ export function FiltersScreen() {
             const [day, month, year] = selectedDate.split('.')
             const isoDate = `${year}-${month}-${day}`
             params.append('date', isoDate)
+        }
+        if (selectedCities.length > 0) {
+            params.append('city', selectedCities.join(','))
+        }
+
+        if (selectedDate) {
+            const [day, month, year] = selectedDate.split('.')
+            params.append('date', `${year}-${month}-${day}`)
         }
         router.push(`/pet-owner/search?${params.toString()}`)
     }
@@ -146,6 +164,19 @@ export function FiltersScreen() {
                     </View>
                 </View>
 
+                <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Города</Text>
+                    <View style={styles.row}>
+                        <View style={styles.inputBlock}>
+                            <Pressable style={styles.input} onPress={() => setIsCityPickerVisible(true)}>
+                                <Text style={[styles.inputText, selectedCities.length === 0 && styles.placeholderText]}>
+                                    {selectedCities.length > 0 ? selectedCities.join(', ') : 'Выберите города'}
+                                </Text>
+                            </Pressable>
+                        </View>
+                    </View>
+                </View>
+
                 <View style={styles.checkboxRow}>
                     <StyledToggle 
                     label="Образование"
@@ -165,6 +196,12 @@ export function FiltersScreen() {
                 setIsDatePickerVisible(false)
             }}
             title="Нужная дата"/>
+            <CitiesPickerSheet visible={isCityPickerVisible} selectedCities={selectedCities} onClose={() => setIsCityPickerVisible(false)}
+            onConfirm={(cities) => {
+                setSelectedCities(cities);
+                setIsCityPickerVisible(false);
+            }}
+            />
         </View>
     )
 }
@@ -258,5 +295,23 @@ const styles = StyleSheet.create({
         fontSize: 15,
         color: Colors.textSecondary, 
         fontFamily: Fonts.sans,
+    },
+        cityTag: {
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderRadius: 10,
+        backgroundColor: '#F2F2F2',
+        marginRight: 8,
+    },
+    cityTagActive: {
+        backgroundColor: Colors.buttonPrimary,
+    },
+    cityTagText: {
+        fontSize: 14,
+        fontFamily: Fonts.sans,
+        color: Colors.textPrimary,
+    },
+    cityTagTextActive: {
+        color: Colors.textPrimary,
     },
 })
