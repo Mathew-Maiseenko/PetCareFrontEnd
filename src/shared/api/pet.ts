@@ -7,6 +7,7 @@ export type PetApiResponse = {
 	breed: string
 	gender: string | null
 	age: number
+	type: string | null
 	description: string | null
 	sterilized: boolean
 	characteristics: string[]
@@ -21,6 +22,7 @@ export type PetUpdateBody = {
 	description: string
 	avatar?: string | null
 	isSterilized: boolean
+	characteristics?: string[]
 }
 
 export const fetchMyPets = async (): Promise<PetApiResponse[]> => {

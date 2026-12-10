@@ -54,6 +54,7 @@ export function ProfilePetEditModal({
 		defaultValues: profilePetToFormValues(profile),
 		mode: 'onSubmit',
 	})
+	const router = useRouter()
 
 	const avatarUri = watch('avatarUri')
 
@@ -63,7 +64,7 @@ export function ProfilePetEditModal({
 		}
 	}, [visible, profile, reset])
 
-	const handleSave = async (values: ProfilePetEditFormValues) => {
+	const saveData = async (values: ProfilePetEditFormValues) => {
 		const validation = validateProfilePetEditForm(values)
 		if (!validation.isValid) {
 			applyStepErrors(setError, validation.errors)
@@ -84,18 +85,27 @@ export function ProfilePetEditModal({
 				gender: 'MALE',
 			})
 			await fetchPetsList()
-
-			onClose()
+			return true
 		} catch (error) {
 			console.error('Ошибка сохранения питомца:', error)
 			Alert.alert('Ошибка', 'Не удалось сохранить изменения. Попробуйте позже.')
+			return false
 		}
 	}
 
-	const router = useRouter()
-	const handleAddInfo = () => {
-		onClose()
-		router.push('/pet-owner/profile/petprofile/information')
+	const handleSave = async (values: ProfilePetEditFormValues) => {
+		const isSaved = await saveData(values)
+		if (isSaved) {
+			onClose()
+		}
+	}
+
+	const handleAddInfo = async (values: ProfilePetEditFormValues) => {
+		const isSaved = await saveData(values)
+		if (isSaved) {
+			onClose()
+			router.push('/pet-owner/profile/petprofile/information')
+		}
 	}
 
 	return (
@@ -185,7 +195,7 @@ export function ProfilePetEditModal({
 					</ScrollView>
 
 					<View style={profileEditStyles.footer}>
-						<StyledButton onPress={handleAddInfo}>
+						<StyledButton onPress={handleSubmit(handleAddInfo)}>
 							Дополнить информацию
 						</StyledButton>
 					</View>

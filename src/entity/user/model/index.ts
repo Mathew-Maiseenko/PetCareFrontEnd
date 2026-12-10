@@ -108,14 +108,17 @@ export const useUserProfileStore = create<UserProfileState>()(
 					const mappedPets: PetProfile[] = data.map(pet => ({
 						id: pet.id,
 						name: pet.name || 'Без имени',
-						type: 'Питомец',
+						type: pet.type || 'Не указан',
 						breed: pet.breed,
 						age: pet.age ? `${pet.age} лет` : '',
 						avatarUri: pet.avatar,
 						description: pet.description || '',
-						fullDescription: pet.description || '',
-						action: pet.characteristics?.join(', ') || '',
 						vaccination: false,
+						fullDescription: pet.description || '',
+						action:
+							pet.characteristics && pet.characteristics.length > 0
+								? pet.characteristics.join(', ')
+								: 'Не указано',
 					}))
 
 					set({ petsList: mappedPets })
