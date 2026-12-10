@@ -15,9 +15,10 @@ import {
 	Pressable,
 	ScrollView,
 	View,
+	Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-
+import { updatePet } from '@/shared/api/pet'
 import { profilePetToFormValues } from '../lib/profile-pet-to-form'
 import {
 	ProfilePetEditFormValues,
@@ -39,9 +40,7 @@ export function ProfilePetEditModal({
 	profile,
 	onClose,
 }: ProfileEditModalProps) {
-	const updateProviderProfile = useUserProfileStore(
-		state => state.updateProviderProfile,
-	)
+	const fetchPetsList = useUserProfileStore(state => state.fetchPetsList)
 
 	const {
 		control,
@@ -64,9 +63,8 @@ export function ProfilePetEditModal({
 		}
 	}, [visible, profile, reset])
 
-	const handleSave = (values: ProfilePetEditFormValues) => {
+	const handleSave = async (values: ProfilePetEditFormValues) => {
 		const validation = validateProfilePetEditForm(values)
-
 		if (!validation.isValid) {
 			applyStepErrors(setError, validation.errors)
 			return
@@ -74,15 +72,24 @@ export function ProfilePetEditModal({
 
 		clearErrors()
 
-		updateProviderProfile(role, {
-			name: values.name.trim(),
-			type: values.type.trim(),
-			breed: values.breed.trim(),
-			age: values.age.trim(),
-			avatarUri: values.avatarUri,
-		} as any)
+		try {
+			await updatePet(profile.id, {
+				name: values.name.trim(),
+				petType: values.type.trim(),
+				breed: values.breed.trim(),
+				age: parseInt(values.age) || 0,
+				description: profile.description || '',
+				isSterilized: profile.vaccination || false,
+				avatar: values.avatarUri || undefined,
+				gender: 'MALE',
+			})
+			await fetchPetsList()
 
-		onClose()
+			onClose()
+		} catch (error) {
+			console.error('Ошибка сохранения питомца:', error)
+			Alert.alert('Ошибка', 'Не удалось сохранить изменения. Попробуйте позже.')
+		}
 	}
 
 	const router = useRouter()
