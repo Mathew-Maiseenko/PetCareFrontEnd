@@ -1,7 +1,7 @@
 import { useUserProfileStore } from '@/entity/user/model'
 import { ProviderRole, PetProfile, UserRole } from '@/entity/user/types'
 import { useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { ActivityIndicator, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 
@@ -18,6 +18,7 @@ import AddPet from '@/shared/ui/Icons/AddPet'
 import { styles } from './styles'
 import { StyledButton } from '@/shared/ui/Button'
 import { RoleTabBar } from '@/shared/ui/RoleTabBar'
+import { useEffect } from 'react'
 
 type ProfileScreenProps = {
 	role: ProviderRole
@@ -35,6 +36,29 @@ export function ProfilePetScreen({
 	const typedProfile = profile as PetProfile
 	const [isDetailsOpen, setIsDetailsOpen] = useState(false)
 	const [isEditOpen, setIsEditOpen] = useState(false)
+
+	const petsList = useUserProfileStore(state => state.petsList)
+	const fetchPetsList = useUserProfileStore(state => state.fetchPetsList)
+	const [currentIndex, setCurrentIndex] = useState(0)
+
+	useEffect(() => {
+		if (role === UserRole.PET) {
+			fetchPetsList()
+		}
+	}, [role, fetchPetsList])
+
+	const currentPet = petsList[currentIndex] as PetProfile | undefined
+	if (!currentPet) {
+		return (
+			<SafeAreaView style={styles.screen} edges={['top']}>
+				<View
+					style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+				>
+					<ActivityIndicator size='large' />
+				</View>
+			</SafeAreaView>
+		)
+	}
 
 	const handlePressDetails = () => {
 		onPressDetails?.()
@@ -54,16 +78,16 @@ export function ProfilePetScreen({
 						onPressEdit={() => setIsEditOpen(true)}
 					/>
 					<ProfileIdentity
-						name={typedProfile.name}
+						name={currentPet.name}
 						roleLabel={PROVIDER_ROLE_LABEL[role]}
-						avatarUri={typedProfile.avatarUri}
+						avatarUri={currentPet.avatarUri}
 					/>
-					<ProfileTypePet type={typedProfile.type} />
-					<ProfileBreedPet breed={typedProfile.breed} />
+					<ProfileTypePet type={currentPet.type} />
+					<ProfileBreedPet breed={currentPet.breed} />
 				</View>
 				<View style={styles.cardsSection}>
 					<ProfileDescriptionCard
-						description={typedProfile.description}
+						description={currentPet.description}
 						onPressDetails={handlePressDetails}
 					/>
 					<ProfileSwitch
@@ -90,12 +114,12 @@ export function ProfilePetScreen({
 			<ProfilePetDetailsSheet
 				visible={isDetailsOpen}
 				onClose={() => setIsDetailsOpen(false)}
-				profile={typedProfile}
+				profile={currentPet}
 			/>
 			<ProfilePetEditModal
 				visible={isEditOpen}
 				role={UserRole.PET}
-				profile={typedProfile}
+				profile={currentPet}
 				onClose={() => setIsEditOpen(false)}
 			/>
 		</SafeAreaView>

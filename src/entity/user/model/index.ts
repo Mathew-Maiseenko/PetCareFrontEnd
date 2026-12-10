@@ -10,6 +10,7 @@ import {
 	UserRole,
 } from '../types'
 import { fetchOwnerProfile as apiFetchOwnerProfile } from '@/shared/api/ownerProfile'
+import { fetchMyPets } from '@/shared/api/pet'
 
 const emptyProviderProfile = createEmptyProviderProfile()
 const ownerProfile: UserOwnerProfile = {
@@ -21,6 +22,7 @@ const ownerProfile: UserOwnerProfile = {
 }
 
 const petProfile: PetProfile = {
+	id: 'temp-id',
 	name: 'Гудбой',
 	type: 'Собака',
 	breed: 'Хаски',
@@ -48,6 +50,8 @@ export type UserProfileState = {
 		patch: Partial<SharedProfileFields>,
 	) => void
 	fetchOwnerProfile: () => Promise<void>
+	petsList: PetProfile[]
+	fetchPetsList: () => Promise<void>
 }
 
 export const useUserProfileStore = create<UserProfileState>()(
@@ -95,6 +99,28 @@ export const useUserProfileStore = create<UserProfileState>()(
 					}))
 				} catch (error) {
 					console.error('Ошибка загрузки профиля владельца:', error)
+				}
+			},
+			petsList: [],
+			fetchPetsList: async () => {
+				try {
+					const data = await fetchMyPets()
+					const mappedPets: PetProfile[] = data.map(pet => ({
+						id: pet.id,
+						name: pet.name || 'Без имени',
+						type: 'Питомец',
+						breed: pet.breed,
+						age: pet.age ? `${pet.age} лет` : '',
+						avatarUri: pet.avatar,
+						description: pet.description || '',
+						fullDescription: pet.description || '',
+						action: pet.characteristics?.join(', ') || '',
+						vaccination: false,
+					}))
+
+					set({ petsList: mappedPets })
+				} catch (error) {
+					console.error('Ошибка загрузки списка питомцев:', error)
 				}
 			},
 		}),
