@@ -21,8 +21,10 @@ import {
 	Pressable,
 	ScrollView,
 	View,
+	Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { updateOwnerProfile } from '@/shared/api/ownerProfile'
 
 import { buildDisplayName, profileToFormValues } from '../lib/profile-to-form'
 import {
@@ -49,6 +51,9 @@ export function ProfilePetownerEditModal({
 	const updateProviderProfile = useUserProfileStore(
 		state => state.updateProviderProfile,
 	)
+	const fetchOwnerProfile = useUserProfileStore(
+		state => state.fetchOwnerProfile,
+	)
 
 	const {
 		control,
@@ -71,7 +76,7 @@ export function ProfilePetownerEditModal({
 		}
 	}, [visible, profile, reset])
 
-	const handleSave = (values: ProfileEditFormValues) => {
+	const handleSave = async (values: ProfileEditFormValues) => {
 		const validation = validateProfileEditForm(values, UserCountry.Belarus)
 
 		if (!validation.isValid) {
@@ -81,13 +86,26 @@ export function ProfilePetownerEditModal({
 
 		clearErrors()
 
-		updateProviderProfile(role, {
-			firstName: values.firstName.trim(),
-			birthDate: values.birthDate.trim(),
-			phone: values.phone.trim(),
-			avatarUri: values.avatarUri,
-			name: buildDisplayName(values.firstName),
-		})
+		try {
+			await updateOwnerProfile({
+				name: values.firstName.trim(),
+				phone: values.phone.trim(),
+				avatar: values.avatarUri || undefined,
+			})
+			updateProviderProfile(role, {
+				firstName: values.firstName.trim(),
+				birthDate: values.birthDate.trim(),
+				phone: values.phone.trim(),
+				avatarUri: values.avatarUri,
+				name: buildDisplayName(values.firstName),
+			})
+			await fetchOwnerProfile()
+
+			onClose()
+		} catch (error) {
+			console.error('Ошибка сохранения профиля:', error)
+			Alert.alert('Ошибка', 'Не удалось сохранить изменения. Попробуйте позже.')
+		}
 
 		onClose()
 	}
