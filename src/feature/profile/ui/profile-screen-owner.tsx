@@ -14,6 +14,7 @@ import { styles } from './styles'
 import { StyledButton } from '@/shared/ui/Button'
 import { RoleTabBar } from '@/shared/ui/RoleTabBar'
 import { useRouter } from 'expo-router'
+import { useEffect } from 'react'
 
 type ProfileScreenProps = {
 	role: ProviderRole
@@ -26,6 +27,15 @@ export function ProfileOwnerScreen({ role, onLogout }: ProfileScreenProps) {
 	const profile = useUserProfileStore(state => state.profiles[role])
 	const typedProfile = profile as UserOwnerProfile
 	const [isEditOpen, setIsEditOpen] = useState(false)
+
+	const fetchOwnerProfile = useUserProfileStore(
+		state => state.fetchOwnerProfile,
+	)
+	useEffect(() => {
+		if (role === 'pet_owner' && !typedProfile.name) {
+			fetchOwnerProfile()
+		}
+	}, [role, typedProfile.name, fetchOwnerProfile])
 
 	const router = useRouter()
 	const handleNavigate = () => {

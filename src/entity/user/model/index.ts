@@ -9,15 +9,15 @@ import {
 	UserProfile,
 	UserRole,
 } from '../types'
+import { fetchOwnerProfile as apiFetchOwnerProfile } from '@/shared/api/ownerProfile'
 
 const emptyProviderProfile = createEmptyProviderProfile()
 const ownerProfile: UserOwnerProfile = {
-	name: 'Оксана',
-	firstName: 'Оксана',
+	name: '',
+	firstName: '',
 	birthDate: '',
-	phone: '+375331234567',
-	avatarUri:
-		'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8AeexxOjs4Uc386Cv8RL1q8FmEp6wrvxsZIW8xtSTVw&s=10',
+	phone: '',
+	avatarUri: null,
 }
 
 const petProfile: PetProfile = {
@@ -47,6 +47,7 @@ export type UserProfileState = {
 		role: ProviderRole,
 		patch: Partial<SharedProfileFields>,
 	) => void
+	fetchOwnerProfile: () => Promise<void>
 }
 
 export const useUserProfileStore = create<UserProfileState>()(
@@ -75,6 +76,27 @@ export const useUserProfileStore = create<UserProfileState>()(
 						} as UserProfile | UserOwnerProfile | PetProfile,
 					},
 				})),
+			fetchOwnerProfile: async () => {
+				try {
+					const data = await apiFetchOwnerProfile()
+					const mappedProfile: UserOwnerProfile = {
+						name: data.name || '',
+						firstName: data.name || '',
+						birthDate: '',
+						phone: data.phone,
+						avatarUri: data.avatar,
+					}
+
+					set(state => ({
+						profiles: {
+							...state.profiles,
+							[UserRole.PET_OWNER]: mappedProfile,
+						},
+					}))
+				} catch (error) {
+					console.error('Ошибка загрузки профиля владельца:', error)
+				}
+			},
 		}),
 		{ name: 'UserProfileStore' },
 	),
