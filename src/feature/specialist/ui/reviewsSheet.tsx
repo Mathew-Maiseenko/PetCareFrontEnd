@@ -1,34 +1,41 @@
-import { View, Text, StyleSheet, Pressable, ScrollView, Image } from 'react-native'
+import { View, Text, StyleSheet, Pressable, ScrollView, Image, ActivityIndicator } from 'react-native'
 import BackArrowIcon from '@/shared/ui/Icons/BackButton'
 import StarIcon from '@/shared/ui/Icons/Star'
 import { Colors, Fonts } from '@/shared/styles'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { fetchMasterReviews, MasterReviewsDto } from '../api/service-reviews'
+import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
 
-const MOCK_REVIEWS = [
-    {
-        id: '1',
-        name: 'Катя',
-        avatar: 'https://i.pravatar.cc/150?img=5',
-        rating: 5,
-        text: 'Огромное спасибо за профессионализм и заботу! Алена ежедневно присылала фото- и видеоотчеты, четко следовала всем инструкциям по кормлению. Очень рекомендую!'
-    },
-    {
-        id: '2',
-        name: 'Виктория',
-        avatar: 'https://i.pravatar.cc/150?img=9',
-        rating: 5,
-        text: 'Огромное спасибо за профессионализм и заботу! Алена ежедневно присылала фото- и видеоотчеты, четко следовала всем инструкциям по кормлению. Очень рекомендую!'
-    },
-    {
-        id: '3',
-        name: 'Алина',
-        avatar: 'https://i.pravatar.cc/150?img=25',
-        rating: 5,
-        text: 'Огромное спасибо за профессионализм и заботу! Алена ежедневно присылала фото- и видеоотчеты, четко следовала всем инструкциям по кормлению. Очень рекомендую!'
-    }
-]
+const DEFAULT_AVATAR = require('@/assets/images/default_avatar.png');
 
 export function ReviewsSheet() {
+    const { id } = useLocalSearchParams()
+    const [reviews, setReviews] = useState<MasterReviewsDto | null>(null)
+    const [loading, setLoading] = useState(true)
+    useEffect(() => {
+        if (!id) {
+            return;
+        }
+        fetchMasterReviews(id as string)
+            .then(data => {
+                setReviews(data)
+                setLoading(false)
+            })
+            .catch(err => {
+                console.error('Ошибка загрузки отзывов', err)
+                setLoading(false)
+            })
+    }, [id])
+
+    if (loading) {
+        return <ActivityIndicator style={{ flex: 1, justifyContent: 'center' }} />
+    }
+
+    if (!reviews) {
+        return <Text style={{ textAlign: 'center', marginTop: 50 }}>Отзывов пока нет</Text>
+    }
+
     return (
         <View style={styles.container}>
             <View style={styles.headerCard}>
@@ -42,37 +49,47 @@ export function ReviewsSheet() {
                 
                 <View style={styles.ratingContainer}>
                     <View style={styles.ratingTopRow}>
-                        <Text style={styles.ratingValue}>5.0</Text>
+                        <Text style={styles.ratingValue}>{reviews.averageRating.toFixed(1)}</Text>
                         <View style={styles.headerStars}>
                             {[1, 2, 3, 4, 5].map((star) => (
                                 <StarIcon key={star} width={21} height={21} color="#DD991E" />
                             ))}
                         </View>
                     </View>
-                    <Text style={styles.reviewsCount}>53 отзыва</Text>
+                    <Text style={styles.reviewsCount}>{reviews.total} отзыва</Text>
                 </View>
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-                {MOCK_REVIEWS.map((review) => (
-                    <View key={review.id} style={styles.card}>
+                {reviews.items.map((review) => {
+                    let avatarSource = DEFAULT_AVATAR;
+                    if (review.authorAvatar) {
+                        const url = resolveApiMediaUrl(review.authorAvatar);
+                        if (url) {
+                            avatarSource = { uri: url };
+                        }
+                    }
+                    return (
+                    <View key={review.id} style={[styles.card, !review.text || review.text.trim() === '' ? { paddingBottom: 12 } : {}]}>
                         <View style={styles.reviewHeader}>
-                            <Image source={{ uri: review.avatar }} style={styles.avatar} />
+                            <Image source={avatarSource} style={styles.avatar} />
                             <View style={styles.reviewRightSide}>
                                 <View>
-                                    <Text style={styles.userName}>{review.name}</Text>
+                                    <Text style={styles.userName}>{review.authorName}</Text>
                                     <View style={styles.starsRow}>
                                         {[1, 2, 3, 4, 5].map((star) => (
-                                            <StarIcon key={star} width={16} height={16} color="#DD991E" />
+                                            <StarIcon key={star} width={18} height={18} color={star <= review.rating ? "#DD991E" : "#EBEBEB"} />
                                         ))}
                                     </View>
                                 </View>
-                                <View style={styles.reviewTextContainer}>
-                                    <Text style={styles.reviewText}>{review.text}</Text>
-                                </View>
+                                {review.text && review.text.trim() !== '' && (
+                                    <View style={styles.reviewTextContainer}>
+                                        <Text style={styles.reviewText}>{review.text}</Text>
+                                    </View>
+                                )}
                             </View>
                         </View>
                     </View>
-                ))}
+                );})}
             </ScrollView>
         </View>
     )
