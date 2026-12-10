@@ -5,16 +5,22 @@ import HeartIcon from '@/shared/ui/Icons/Heart'
 import DotsIcon from '@/shared/ui/Icons/Dots'
 import { Colors } from '@/shared/styles'
 
-type Props = { onPressMenu?: () => void }
-export function SpecialistHeader({ onPressMenu }: Props) {
+type Props = { 
+    onPressMenu?: () => void 
+    onPressHeart?: () => void
+    isFavorite?: boolean
+}
+
+
+export function SpecialistHeader({ onPressMenu, onPressHeart, isFavorite = false }: Props) {
     return (
         <View style={styles.topBar}>
             <Pressable onPress={() => router.back()}>
                 <BackArrowIcon/>
             </Pressable>
             <View style={styles.topBarRight}>
-                <Pressable>
-                    <HeartIcon width={28} height={28} color="#9D9D9D" />
+                <Pressable onPress={onPressHeart}>
+                    <HeartIcon width={28} height={28} color={isFavorite ? '#FEBC46' : '#9D9D9D'} focused={isFavorite}/>
                 </Pressable>
                 <Pressable onPress={onPressMenu}>
                     <DotsIcon width={34} height={34} color="#9D9D9D" />

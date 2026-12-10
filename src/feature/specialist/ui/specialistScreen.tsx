@@ -15,6 +15,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { fetchMasterDetails, MasterDetailsDto } from '../api/service-specialist'
 import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
 import { UserProfile, UserCountry } from '@/entity/user/types'
+import { fetchFavorites, addToFavorites, removeFromFavorites } from '@/feature/favorites/api/service-favorites'
 
 const getRoleName = (role: string) => {
     if (role === 'pet_nurse') {
@@ -35,6 +36,7 @@ export function SpecialistScreen() {
     const [headerHeight, setHeaderHeight] = useState(0) 
     const [master, setMaster] = useState<MasterDetailsDto | null>(null)
     const [loading, setLoading] = useState(true)
+    const [isFavorite, setIsFavorite] = useState(false)
     useEffect(() => {
         if (!id) return;
         fetchMasterDetails(id as string)
@@ -47,6 +49,37 @@ export function SpecialistScreen() {
                 setLoading(false)
             })
     }, [id])
+
+    useEffect(() => {
+        if (!id) {
+            return;
+        }
+        fetchFavorites()
+        .then(data => {
+            const found = data.some(fav => fav.id === id)
+            setIsFavorite(found)
+        })
+        .catch(err => console.error('Ошибка загрузки избранного', err))
+    }, [id])
+
+    const toggleFavorite = async () => {
+        if (!id) {
+            return;
+        }
+        try {
+            if (isFavorite) {
+                await removeFromFavorites(id as string)
+            } 
+            else {
+                await addToFavorites(id as string)
+            }
+            setIsFavorite(!isFavorite)
+        } 
+        catch (err) {
+            console.error('Ошибка при изменении избранного', err)
+        }
+    }
+
 
     if (loading) {
         return <ActivityIndicator style={{ flex: 1, justifyContent: 'center' }} />
@@ -77,7 +110,7 @@ export function SpecialistScreen() {
     return (
         <View style={styles.container}>
             <View style={styles.fixedHeader} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
-                <SpecialistHeader onPressMenu={() => setIsMenuOpen(true)} />
+                <SpecialistHeader onPressMenu={() => setIsMenuOpen(true)} onPressHeart={toggleFavorite} isFavorite={isFavorite}/>
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight - 50 }]}>
                 <View style={[styles.card, styles.headerCard]}>

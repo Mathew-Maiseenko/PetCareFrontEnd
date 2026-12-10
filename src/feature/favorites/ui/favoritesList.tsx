@@ -1,29 +1,66 @@
-import { View, Text, Image, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { View, Text, Image, StyleSheet, Pressable, ActivityIndicator } from 'react-native'
 import { Colors, Fonts } from '@/shared/styles'
+import { useEffect, useState } from 'react'
+import { fetchFavorites, removeFromFavorites } from '../api/service-favorites'
+import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
 
-const mockFavorites = [
-    { id: '1', name: 'Алена', role: 'Зооняня', avatar: 'https://i.pravatar.cc/150?img=25' },
-    { id: '2', name: 'Галина', role: 'Зооняня', avatar: 'https://i.pravatar.cc/150?img=20' },
-    { id: '3', name: 'Мария', role: 'Зооняня', avatar: 'https://i.pravatar.cc/150?img=9' },
-]
-
+const DEFAULT_AVATAR = require('@/assets/images/default_avatar.png');
 export function FavoritesList() {
+	const [favorites, setFavorites] = useState<{ id: string, name: string, avatar: string | null, role: string }[]>([])
+    const [loading, setLoading] = useState(true)
+	const loadFavorites = () => {
+        fetchFavorites()
+            .then(data => {
+                setFavorites(data as any)
+                setLoading(false)
+            })
+            .catch(err => {
+                console.error('Ошибка загрузки избранного', err)
+                setLoading(false)
+            })
+    }
+
+    useEffect(() => {
+        loadFavorites()
+    }, [])
+
+    if (loading) {
+        return <ActivityIndicator style={{ marginTop: 20 }} />
+    }
+
+    if (favorites.length === 0) {
+        return <Text style={styles.emptyText}>Нет избранных</Text>
+    }
+	const handleRemove = async (masterId: string) => {
+        try {
+            await removeFromFavorites(masterId);
+            loadFavorites();
+        } 
+		catch (err) {
+            console.error('Ошибка удаления из избранного', err);
+        }
+    };
     return (
         <View style={styles.container}>
-            {mockFavorites.map((person) => (
+            {favorites.map((person) => {
+				let avatarSource = DEFAULT_AVATAR;
+                if (person.avatar) {
+                    avatarSource = { uri: resolveApiMediaUrl(person.avatar) || '' };
+                }
+				return (
                     <View key={person.id} style={styles.personRow}>
                         <View style={styles.leftSide}>
-                            <Image source={{ uri: person.avatar }} style={styles.avatar}/>
+                            <Image source={avatarSource} style={styles.avatar}/>
                             <View style={styles.info}>
                                 <Text style={styles.name}>{person.name}</Text>
                                 <Text style={styles.role}>{person.role}</Text>
                             </View>
                         </View>
-                        <Pressable style={styles.deleteButton}>
+                        <Pressable style={styles.deleteButton} onPress={() => handleRemove(person.id)}>
                             <Text style={styles.deleteText}>Удалить</Text>
                         </Pressable>
                     </View>
-            ))}
+            )})}
         </View>
     )
 }
@@ -75,4 +112,11 @@ const styles = StyleSheet.create({
 		fontFamily: Fonts.sansBold,
 		color: Colors.textPrimary
 	},
+	emptyText: {
+        textAlign: 'center',
+        marginTop: 20,
+        fontSize: 16,
+        fontFamily: Fonts.sans,
+        color: Colors.placeholder
+    }
 })
