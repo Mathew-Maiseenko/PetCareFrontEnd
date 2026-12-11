@@ -1,4 +1,3 @@
-import { UserCountry } from '@/entity/user/types'
 import { userRolesData } from '@/feature/registr/data'
 import { RegistrationFormValues } from '@/feature/registr/lib/registration-form/types'
 import { useRegistrationWizard } from '@/feature/registr/lib/registration-wizard/context'
@@ -6,7 +5,6 @@ import { validateFirstStep } from '@/feature/registr/lib/validation/first-step'
 import { StyledButton } from '@/shared/ui/Button'
 import CheckboxList from '@/shared/ui/CheckboxList'
 import { StyledInput } from '@/shared/ui/Input'
-import { StyledSelectInput } from '@/shared/ui/SelectInput'
 import { Controller, useFormContext } from 'react-hook-form'
 import { View } from 'react-native'
 
@@ -22,7 +20,6 @@ export default function CommonRegistrationStep() {
 		const values = getValues()
 		const validation = validateFirstStep({
 			selectedRoleId: values.selectedRoleId,
-			country: values.country,
 			phone: values.phone,
 		})
 
@@ -63,18 +60,6 @@ export default function CommonRegistrationStep() {
 								}}
 							/>
 						</Field>
-					)}
-				/>
-				<Controller
-					control={control}
-					name='country'
-					render={({ field: { value, onChange } }) => (
-						<StyledSelectInput
-							options={Object.values(UserCountry)}
-							selectedValue={value}
-							onSelectValue={onChange}
-							placeholder='Страна'
-						/>
 					)}
 				/>
 				<Controller

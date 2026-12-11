@@ -4,7 +4,6 @@ export type AuthUserDto = {
 	id: string
 	role: UserRole
 	phone: string
-	country: string
 	name: string | null
 	hotelName: string | null
 }
@@ -29,7 +28,6 @@ export type ProfileDetailsUpdateDto = {
 export type ProfileResponseDto = {
 	role: UserRole
 	phone: string
-	country: string
 	name: string | null
 	firstName: string | null
 	birthDate: string | null

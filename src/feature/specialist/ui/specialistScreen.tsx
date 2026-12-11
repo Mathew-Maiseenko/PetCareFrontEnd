@@ -14,7 +14,7 @@ import { CalendarSheet } from './calendarSheet'
 import { router, useLocalSearchParams } from 'expo-router'
 import { fetchMasterDetails, MasterDetailsDto } from '../api/service-specialist'
 import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
-import { UserProfile, UserCountry } from '@/entity/user/types'
+import { UserProfile } from '@/entity/user/types'
 
 const getRoleName = (role: string) => {
     if (role === 'pet_nurse') {
@@ -60,7 +60,6 @@ export function SpecialistScreen() {
         firstName: master.name,
         birthDate: '',
         phone: master.phone,
-        country: UserCountry.Russia,
         avatarUri: master.avatar || null,
         description: master.description || '',
         fullDescription: master.description || '',

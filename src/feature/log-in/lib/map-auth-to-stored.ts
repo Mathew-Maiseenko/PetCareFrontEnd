@@ -1,4 +1,4 @@
-import { UserCountry, UserRole } from '@/entity/user/types'
+import { UserRole } from '@/entity/user/types'
 import { RegisteredUserData } from '@/feature/registr/types/stored-user'
 import { AuthUserDto } from '@/shared/api/types'
 
@@ -8,7 +8,6 @@ export const mapAuthUserToStored = (
 ): RegisteredUserData => {
 	const meta = {
 		phone: user.phone,
-		country: user.country as UserCountry,
 		password,
 		registeredAt: new Date().toISOString(),
 	}

@@ -80,10 +80,7 @@ export function ProfileEditModal({
 	}, [visible, profile, reset])
 
 	const handleSave = async (values: ProfileEditFormValues) => {
-		const validation = validateProfileEditForm(
-			values,
-			providerProfile.country,
-		)
+		const validation = validateProfileEditForm(values)
 
 		if (!validation.isValid) {
 			applyStepErrors(setError, validation.errors)
@@ -201,6 +198,7 @@ export function ProfileEditModal({
 								control={control}
 								name='phone'
 								label='Номер телефона'
+								placeholder='+375 (44) 99 999 99'
 								keyboardType='phone-pad'
 								onClearError={() => clearErrors('phone')}
 							/>

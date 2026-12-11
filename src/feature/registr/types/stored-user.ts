@@ -1,4 +1,4 @@
-import { UserCountry, UserRole } from '@/entity/user/types'
+import { UserRole } from '@/entity/user/types'
 
 import {
 	HotelRegistration,
@@ -8,7 +8,6 @@ import {
 
 type RegistrationMeta = {
 	phone: string
-	country: UserCountry
 }
 
 export type RegistrationPayload =
