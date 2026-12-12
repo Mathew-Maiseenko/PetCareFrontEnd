@@ -5,7 +5,7 @@ import BackArrowIcon from '@/shared/ui/Icons/BackButton'
 import { BookingForm } from './bookingForm'
 
 export function BookingScreen() {
-    const { date } = useLocalSearchParams()
+    const { date, masterId } = useLocalSearchParams()
 
     return (
         <View style={styles.container}>
@@ -17,7 +17,9 @@ export function BookingScreen() {
                 <View style={{ width: 24 }} />
             </View>
             <TextInput style={styles.input} value={date ? String(date) : '26.12.2025'} editable={false} />
-            <BookingForm />
+            <BookingForm 
+            date={date as string} 
+            masterId={masterId as string}/>
         </View>
     )
 }

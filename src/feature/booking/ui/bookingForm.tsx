@@ -4,18 +4,40 @@ import { Colors, Fonts } from '@/shared/styles'
 import { StyledButton } from '@/shared/ui/Button'
 import { StyledToggle } from '@/shared/ui/Toggle'
 import { TimePickerModal } from './timePickerModal'
+import { router } from 'expo-router'
+import { createBooking } from '../api/service-booking'
 
-export function BookingForm() {
+type Props = {
+    date: string
+    masterId: string
+}
+
+export function BookingForm({ date, masterId }: Props) {
     const [isAllDay, setIsAllDay] = useState(false)
     const [activePicker, setActivePicker] = useState<'start' | 'end' | null>(null)
     const [startTime, setStartTime] = useState('')
     const [endTime, setEndTime] = useState('')
-    const handleBooking = () => {
+    const handleBooking = async () => {
         if (!isAllDay && startTime >= endTime) {
             Alert.alert("Ошибка", "Время окончания должно быть позже времени начала")
             return
         }
-        console.log('Забронировано!', { startTime, endTime, isAllDay })
+        try {
+            const [day, month, year] = date.split('.')
+            const isoDate = `${year}-${month}-${day}`
+            await createBooking ({
+                masterId: masterId,
+                date: isoDate,
+                allDay: isAllDay,
+                startTime: startTime || undefined,
+                endTime: endTime || undefined,
+            })
+            Alert.alert("Успех", "Заявка отправлена!")
+            router.back()
+        }
+        catch (err: any) {
+            Alert.alert("Ошибка", err.message || "Не удалось забронировать")
+        }
     }
     return (
         <View style={styles.formContainer}>
@@ -48,8 +70,12 @@ export function BookingForm() {
                 initialTime={activePicker === 'start' ? startTime : endTime}
                 onClose={() => setActivePicker(null)}
                 onConfirm={(time) => {
-                    if (activePicker === 'start') setStartTime(time)
-                    else setEndTime(time)
+                    if (activePicker === 'start') {
+                        setStartTime(time)
+                    }
+                    else {
+                        setEndTime(time)
+                    }
                     setActivePicker(null)
                 }}
             />
