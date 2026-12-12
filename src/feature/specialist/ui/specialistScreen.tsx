@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, StyleSheet, Pressable, ActivityIndicator, Image } from 'react-native'
+import { View, Text, ScrollView, StyleSheet, Pressable, ActivityIndicator, Image, Alert } from 'react-native'
 import { useState, useEffect } from 'react'
 import { Colors, Fonts } from '@/shared/styles'
 import { ProfileDescriptionCard } from '@/feature/profile/ui/profile-description-card'
@@ -18,6 +18,7 @@ import { UserProfile } from '@/entity/user/types'
 import { fetchFavorites, addToFavorites, removeFromFavorites } from '@/feature/favorites/api/service-favorites'
 import { blockUser } from '@/feature/blocked/api/service-blocked'
 import { fetchBusyDays } from '../api/service-busy-days'
+import axios from 'axios'
 
 const getRoleName = (role: string) => {
     if (role === 'pet_nurse') {
@@ -111,8 +112,13 @@ export function SpecialistScreen() {
             }
             setIsFavorite(!isFavorite)
         } 
-        catch (err) {
-            console.error('Ошибка при изменении избранного', err)
+        catch (err: unknown) {
+            if (axios.isAxiosError(err) && err.response?.status === 400) {
+                Alert.alert('Ошибка', 'Нельзя добавить в избранное заблокированного пользователя');
+            }
+            else {
+                console.error('Ошибка при изменении избранного', err)
+            }
         }
     }
 
