@@ -15,9 +15,10 @@ import {
 	Pressable,
 	ScrollView,
 	View,
+	Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-
+import { updatePet, createPet } from '@/shared/api/pet'
 import { profilePetToFormValues } from '../lib/profile-pet-to-form'
 import {
 	ProfilePetEditFormValues,
@@ -39,9 +40,7 @@ export function ProfilePetEditModal({
 	profile,
 	onClose,
 }: ProfileEditModalProps) {
-	const updateProviderProfile = useUserProfileStore(
-		state => state.updateProviderProfile,
-	)
+	const fetchPetsList = useUserProfileStore(state => state.fetchPetsList)
 
 	const {
 		control,
@@ -55,6 +54,7 @@ export function ProfilePetEditModal({
 		defaultValues: profilePetToFormValues(profile),
 		mode: 'onSubmit',
 	})
+	const router = useRouter()
 
 	const avatarUri = watch('avatarUri')
 
@@ -64,9 +64,8 @@ export function ProfilePetEditModal({
 		}
 	}, [visible, profile, reset])
 
-	const handleSave = (values: ProfilePetEditFormValues) => {
+	const saveData = async (values: ProfilePetEditFormValues) => {
 		const validation = validateProfilePetEditForm(values)
-
 		if (!validation.isValid) {
 			applyStepErrors(setError, validation.errors)
 			return
@@ -74,21 +73,50 @@ export function ProfilePetEditModal({
 
 		clearErrors()
 
-		updateProviderProfile(role, {
-			name: values.name.trim(),
-			type: values.type.trim(),
-			breed: values.breed.trim(),
-			age: values.age.trim(),
-			avatarUri: values.avatarUri,
-		} as any)
-
-		onClose()
+		try {
+			if (profile.id) {
+				await updatePet(profile.id, {
+					name: values.name.trim(),
+					petType: values.type.trim(),
+					breed: values.breed.trim(),
+					age: parseInt(values.age) || 0,
+					description: profile.description || '',
+					isSterilized: profile.vaccination || false,
+					avatar: values.avatarUri || undefined,
+					gender: 'MALE',
+				})
+			} else {
+				await createPet({
+					name: values.name.trim(),
+					petType: values.type.trim(),
+					breed: values.breed.trim(),
+					age: parseInt(values.age) || 0,
+					description: '',
+					isSterilized: false,
+				})
+			}
+			await fetchPetsList()
+			return true
+		} catch (error) {
+			console.error('Ошибка сохранения питомца:', error)
+			Alert.alert('Ошибка', 'Не удалось сохранить изменения. Попробуйте позже.')
+			return false
+		}
 	}
 
-	const router = useRouter()
-	const handleAddInfo = () => {
-		onClose()
-		router.push('/pet-owner/profile/petprofile/information')
+	const handleSave = async (values: ProfilePetEditFormValues) => {
+		const isSaved = await saveData(values)
+		if (isSaved) {
+			onClose()
+		}
+	}
+
+	const handleAddInfo = async (values: ProfilePetEditFormValues) => {
+		const isSaved = await saveData(values)
+		if (isSaved) {
+			onClose()
+			router.push('/pet-owner/profile/petprofile/information')
+		}
 	}
 
 	return (
@@ -178,7 +206,7 @@ export function ProfilePetEditModal({
 					</ScrollView>
 
 					<View style={profileEditStyles.footer}>
-						<StyledButton onPress={handleAddInfo}>
+						<StyledButton onPress={handleSubmit(handleAddInfo)}>
 							Дополнить информацию
 						</StyledButton>
 					</View>
