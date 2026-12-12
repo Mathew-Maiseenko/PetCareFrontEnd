@@ -17,6 +17,7 @@ import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
 import { UserProfile, UserCountry } from '@/entity/user/types'
 import { fetchFavorites, addToFavorites, removeFromFavorites } from '@/feature/favorites/api/service-favorites'
 import { blockUser } from '@/feature/blocked/api/service-blocked'
+import { fetchBusyDays } from '../api/service-busy-days'
 
 const getRoleName = (role: string) => {
     if (role === 'pet_nurse') {
@@ -29,6 +30,25 @@ const getRoleName = (role: string) => {
 };
 const defaultAvatarSource = Image.resolveAssetSource(require('@/assets/images/default_avatar.png'));
 const defaultAvatarUrl = defaultAvatarSource.uri;
+
+const getDateRange = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const fromDate = new Date(year, month - 1, 1);
+    const toDate = new Date(year, month + 2, 0);
+    const format = (date: Date) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    };
+    return {
+        from: format(fromDate),
+        to: format(toDate),
+        months: [new Date(year, month - 1, 1), new Date(year, month, 1), new Date(year, month + 1, 1)]
+    };
+}
 export function SpecialistScreen() {
     const { id } = useLocalSearchParams()
     const [isInfoOpen, setIsInfoOpen] = useState(false)
@@ -38,6 +58,8 @@ export function SpecialistScreen() {
     const [master, setMaster] = useState<MasterDetailsDto | null>(null)
     const [loading, setLoading] = useState(true)
     const [isFavorite, setIsFavorite] = useState(false)
+    const [busyDates, setBusyDates] = useState<string[]>()
+    const [months, setMonths] = useState<Date[]>([])
     useEffect(() => {
         if (!id) return;
         fetchMasterDetails(id as string)
@@ -61,6 +83,19 @@ export function SpecialistScreen() {
             setIsFavorite(found)
         })
         .catch(err => console.error('Ошибка загрузки избранного', err))
+    }, [id])
+
+    useEffect(() => {
+        if (!id) {
+            return;
+        }
+        const { from, to, months: m } = getDateRange();
+        setMonths(m);
+        fetchBusyDays(id as string, from, to)
+        .then(data => {
+            setBusyDates(data.map(item => item.date))
+        })
+        .catch(err => console.error('Ошибка загрузки занятых дней', err))
     }, [id])
 
     const toggleFavorite = async () => {
@@ -146,7 +181,7 @@ export function SpecialistScreen() {
                         <Text style={styles.month}>Декабрь</Text>
                     </View>
                     <View pointerEvents="none"> 
-                        <SpecialistCalendar />
+                        <SpecialistCalendar busyDates={busyDates}/>
                     </View>
                 </Pressable>
 
@@ -166,6 +201,10 @@ export function SpecialistScreen() {
             <CalendarSheet 
                 visible={isCalendarOpen} 
                 onClose={() => setIsCalendarOpen(false)} 
+                busyDates={busyDates}
+                months={months}
+                price={master.price}
+                masterId={master.id}
             />
         </View>
     )

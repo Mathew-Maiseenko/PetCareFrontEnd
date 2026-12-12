@@ -19,9 +19,13 @@ LocaleConfig.defaultLocale = 'ru';
 type Props = {
     visible: boolean
     onClose: () => void
+    busyDates?: string[]
+    months?: Date[],
+    price?: number | null,
+    masterId?: string
 }
 
-export function CalendarSheet({ visible, onClose }: Props) {
+export function CalendarSheet({ visible, onClose, busyDates = [], months = [], price = 0, masterId }: Props) {
     const [headerHeight, setHeaderHeight] = useState(100)
     const [selectedDate, setSelectedDate] = useState<string | null>(null)
     const handleClose = () => {
@@ -48,29 +52,33 @@ export function CalendarSheet({ visible, onClose }: Props) {
                 <ScrollView 
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight }]}>
-                    <View style={styles.monthCard}>
-                        <Text style={styles.monthTitle}>Ноябрь</Text>
-                        <SpecialistCalendar currentMonth="2026-11-01" hideHeader={true} selectedDate={selectedDate} onDayPress={(date) => setSelectedDate(date)} />
-                    </View>
-
-                    <View style={styles.monthCard}>
-                        <Text style={styles.monthTitle}>Декабрь</Text>
-                        <SpecialistCalendar currentMonth="2026-12-01" hideHeader={true} selectedDate={selectedDate} onDayPress={(date) => setSelectedDate(date)} />
-                    </View>
-
-                    <View style={styles.monthCard}>
-                        <Text style={styles.monthTitle}>Январь</Text>
-                        <SpecialistCalendar currentMonth="2027-01-01" hideHeader={true} selectedDate={selectedDate} onDayPress={(date) => setSelectedDate(date)} />
-                    </View>
+                    {months.map((date, index) => {
+                        const year = date.getFullYear();
+                        const month = date.getMonth();
+                        const monthTitle = date.toLocaleString('ru-RU', { month: 'long' });
+                        const capitalized = monthTitle.charAt(0).toUpperCase() + monthTitle.slice(1);
+                        const isoMonth = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+                        return (
+                            <View key={index} style={styles.monthCard}>
+                                <Text style={styles.monthTitle}>{capitalized}</Text>
+                                <SpecialistCalendar 
+                                currentMonth={isoMonth} 
+                                hideHeader={true} 
+                                selectedDate={selectedDate} 
+                                onDayPress={(date) => setSelectedDate(date)} 
+                                busyDates={busyDates}/>
+                            </View>
+                            )
+                        })}
                 </ScrollView>
                 {selectedDate !== null && selectedDate !== '' && (
                     <View style={{ backgroundColor: Colors.backgroundPrimary }}>
                         <SpecialistFooter 
-                            price='10 бел. р./час'
+                            price={`${price} бел. р./час`}
                             onPress={() => {
                                 const [year, month, day] = selectedDate.split('-')
                                 const formattedDate = `${day}.${month}.${year}`
-                                router.push(`/pet-owner/booking?date=${formattedDate}`)
+                                router.push(`/pet-owner/booking?date=${formattedDate}&masterId=${masterId}`)
                             }}
                         />
                     </View>

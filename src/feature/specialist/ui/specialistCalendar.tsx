@@ -6,24 +6,47 @@ type Props = {
     hideHeader?: boolean
     onDayPress?: (dateString: string) => void
     selectedDate?: string | null 
+    busyDates?: string[]
+}
+type MarkedDate = {
+    selected?: boolean
+    selectedColor?: string
+    selectedTextColor?: string
+    disabled?: boolean
+    disabledTextColor?: string
 }
 
-
-export function SpecialistCalendar({ currentMonth = '2026-12-01', hideHeader = false, onDayPress, selectedDate = null }: Props) {
-    const markedDates: any = {
-        '2026-12-17': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-18': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-19': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-21': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-22': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-23': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-24': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-26': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-27': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-28': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-29': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
-        '2026-12-31': { selected: true, selectedColor: 'transparent', selectedTextColor: '#000' },
+type MarkedDates = {
+    [date: string]: MarkedDate
+}
+export function SpecialistCalendar({ currentMonth, hideHeader = false, onDayPress, selectedDate = null, busyDates = [] }: Props) {
+    const now = new Date();
+    const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+    const monthToShow = currentMonth || defaultMonth;
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const markedDates: MarkedDates = {}
+    const [year, month] = monthToShow.split('-').map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    for (let i = 1; i <= daysInMonth; i++) {
+        const dayStr = `${year}-${String(month).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+        if (dayStr < todayStr) {
+            markedDates[dayStr] = {
+                disabled: true,
+                disabledTextColor: '#C4C4C4'
+            }
+        }
     }
+    busyDates.forEach(date => {
+        if (date < todayStr) {
+            return;
+        }
+        markedDates[date] = {
+            selected: true,
+            selectedColor: 'transparent', 
+            selectedTextColor: '#C4C4C4'
+        }
+    })
+
     if (selectedDate) {
         markedDates[selectedDate] = {
             selected: true,
@@ -34,7 +57,7 @@ export function SpecialistCalendar({ currentMonth = '2026-12-01', hideHeader = f
     return (
         <View style={styles.container}>
             <Calendar
-                current={currentMonth}
+                current={monthToShow}
                 firstDay={1}
                 hideArrows={true}
                 hideExtraDays={true}
@@ -42,16 +65,19 @@ export function SpecialistCalendar({ currentMonth = '2026-12-01', hideHeader = f
                 markedDates={markedDates}
                 renderHeader={() => null}
                 onDayPress={(day) => {
+                    if (busyDates.includes(day.dateString) || day.dateString < todayStr) {
+                        return;
+                    }
                     if (onDayPress) {
                         onDayPress(day.dateString)
                     }
                 }}
                 theme={{
                     textSectionTitleColor: '#8D8B8B',
-                    dayTextColor: '#C4C4C4',
-                    textDisabledColor: '#E0E0E0',
+                    dayTextColor: '#000',
+                    textDisabledColor: '#C4C4C4',
                     selectedDayTextColor: '#000',
-                    todayTextColor: '#C4C4C4',
+                    todayTextColor: '#000',
                     textDayFontSize: 18,
                     textDayHeaderFontSize: 16,
                     textDayFontFamily: 'Nunito_500Medium',
@@ -117,7 +143,7 @@ export function SpecialistCalendar({ currentMonth = '2026-12-01', hideHeader = f
                         text: {
                             marginTop: 4,
                             fontSize: 18,
-                            color: '#C4C4C4',
+                            color: '#000',
                         }
                     }
                 } as any}
