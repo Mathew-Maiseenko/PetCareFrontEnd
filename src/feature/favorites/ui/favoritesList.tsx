@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
 		width: 59,
 		height: 59,
 		borderRadius: 30,
-		marginRight: 17
+		marginRight: 13
 	},
 	info: {
 		justifyContent: 'center',
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
 	},
 	deleteButton: {
 		backgroundColor: '#EBEBEB',
-		paddingVertical: 8,
+		paddingVertical: 10,
 		paddingHorizontal: 18,
 		borderRadius: 5,
 	},

@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
         width: 59, 
         height: 59, 
         borderRadius: 30, 
-        marginRight: 17
+        marginRight: 13
     },
 	info: { 
         justifyContent: 'center' 

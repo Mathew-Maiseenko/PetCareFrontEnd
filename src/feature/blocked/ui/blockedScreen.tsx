@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
         width: 59,
         height: 59,
         borderRadius: 30,
-        marginRight: 17,
+        marginRight: 13,
         backgroundColor: '#eee',
     },
     info: {
@@ -150,8 +150,8 @@ const styles = StyleSheet.create({
     },
     unblockButton: {
         backgroundColor: '#EBEBEB',
-		paddingVertical: 8,
-		paddingHorizontal: 18,
+		paddingVertical: 10,
+		paddingHorizontal: 10,
 		borderRadius: 5,
     },
     unblockText: {
