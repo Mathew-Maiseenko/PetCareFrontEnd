@@ -6,9 +6,10 @@ import BlockIcon from '@/shared/ui/Icons/Block'
 type Props = {
     visible: boolean
     onClose: () => void
+    onBlock?: () => void
 }
 
-export default function SpecialistMenuSheet({ visible, onClose }: Props) {
+export default function SpecialistMenuSheet({ visible, onClose, onBlock }: Props) {
     return (
         <Modal visible={visible} animationType="fade" transparent={true} onRequestClose={onClose}>
             <Pressable style={styles.overlay} onPress={onClose}>
@@ -17,7 +18,7 @@ export default function SpecialistMenuSheet({ visible, onClose }: Props) {
                         <ShareIcon color={Colors.textPrimary} />
                         <Text style={styles.text}>Поделиться профилем</Text>
                     </Pressable>
-                    <Pressable style={styles.row} onPress={onClose}>
+                    <Pressable style={styles.row} onPress={() => { onClose(); onBlock?.(); }}>
                         <BlockIcon color={Colors.textPrimary} />
                         <Text style={styles.text}>Заблокировать</Text>
                     </Pressable>

@@ -16,6 +16,7 @@ import { fetchMasterDetails, MasterDetailsDto } from '../api/service-specialist'
 import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
 import { UserProfile, UserCountry } from '@/entity/user/types'
 import { fetchFavorites, addToFavorites, removeFromFavorites } from '@/feature/favorites/api/service-favorites'
+import { blockUser } from '@/feature/blocked/api/service-blocked'
 
 const getRoleName = (role: string) => {
     if (role === 'pet_nurse') {
@@ -80,6 +81,15 @@ export function SpecialistScreen() {
         }
     }
 
+    const handleBlock = async () => {
+        if (!id) return;
+        try {
+            await blockUser(id as string);
+        } 
+        catch (err) {
+            console.error('Ошибка блокировки', err);
+        }
+    };
 
     if (loading) {
         return <ActivityIndicator style={{ flex: 1, justifyContent: 'center' }} />
@@ -151,6 +161,7 @@ export function SpecialistScreen() {
             <SpecialistMenuSheet 
                 visible={isMenuOpen} 
                 onClose={() => setIsMenuOpen(false)} 
+                onBlock={handleBlock}
             />
             <CalendarSheet 
                 visible={isCalendarOpen} 

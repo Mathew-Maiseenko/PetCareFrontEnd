@@ -1,13 +1,56 @@
-import { View, Text, Image, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { View, Text, Image, StyleSheet, Pressable, ScrollView, ActivityIndicator } from 'react-native'
 import { router } from 'expo-router'
 import { Colors, Fonts } from '@/shared/styles'
 import BackArrowIcon from '@/shared/ui/Icons/BackButton'
+import { useEffect, useState } from 'react'
+import { fetchBlocked, unblockUser, BlockedDto } from '../api/service-blocked'
+import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
 
-const BLOCKED_USERS = [
-    { id: '1', name: 'Галина', role: 'Зооняня', avatar: 'https://i.pravatar.cc/150?img=20' },
-]
+const getRoleName = (role: string) => {
+    if (role === 'pet_nurse') {
+		return 'Зооняня';
+	}
+    if (role === 'pet_hotel') {
+		return 'Зоогостиница';
+	}
+    return role;
+};
+const DEFAULT_AVATAR = require('@/assets/images/default_avatar.png');
 
 export function BlockedScreen() {
+    const [blocked, setBlocked] = useState<BlockedDto[]>([])
+    const [loading, setLoading] = useState(true)
+
+    const loadBlocked = () => {
+        fetchBlocked()
+            .then(data => {
+                setBlocked(data)
+                setLoading(false)
+            })
+            .catch(err => {
+                console.error('Ошибка загрузки заблокированных', err)
+                setLoading(false)
+            })
+    }
+
+    useEffect(() => {
+        loadBlocked()
+    }, [])
+
+    const handleUnblock = async (blockedId: string) => {
+        try {
+            await unblockUser(blockedId);
+            loadBlocked();
+        } 
+        catch (err) {
+            console.error('Ошибка разблокировки', err);
+        }
+    }
+
+    if (loading) {
+        return <ActivityIndicator style={{ flex: 1, justifyContent: 'center' }} />
+    }
+
     return (
         <View style={styles.screen}>
             <View style={styles.header}>
@@ -20,20 +63,32 @@ export function BlockedScreen() {
 
             <ScrollView showsVerticalScrollIndicator={false}>
                 <View style={styles.container}>
-                    {BLOCKED_USERS.map((person) => (
-                        <View key={person.id} style={styles.personRow}>
-                            <View style={styles.leftSide}>
-                                <Image source={{ uri: person.avatar }} style={styles.avatar} />
-                                <View style={styles.info}>
-                                    <Text style={styles.name}>{person.name}</Text>
-                                    <Text style={styles.role}>{person.role}</Text>
+                    {blocked.length === 0 ? (
+                        <Text style={styles.emptyText}>
+                            Нет заблокированных
+                        </Text>
+                    ) : (
+                        blocked.map((person) => {
+                            let avatarSource = DEFAULT_AVATAR;
+                            if (person.avatar) {
+                                avatarSource = { uri: resolveApiMediaUrl(person.avatar) || '' };
+                            }
+                            return (
+                                <View key={person.id} style={styles.personRow}>
+                                    <View style={styles.leftSide}>
+                                        <Image source={avatarSource} style={styles.avatar} />
+                                        <View style={styles.info}>
+                                            <Text style={styles.name}>{person.name}</Text>
+                                            <Text style={styles.role}>{getRoleName(person.role)}</Text>
+                                        </View>
+                                    </View>
+                                    <Pressable style={styles.unblockButton} onPress={() => handleUnblock(person.id)}>
+                                        <Text style={styles.unblockText}>Разблокировать</Text>
+                                    </Pressable>
                                 </View>
-                            </View>
-                            <Pressable style={styles.unblockButton}>
-                                <Text style={styles.unblockText}>Разблокировать</Text>
-                            </Pressable>
-                        </View>
-                    ))}
+                            )
+                        })
+                    )}
                 </View>
             </ScrollView>
         </View>
@@ -104,4 +159,11 @@ const styles = StyleSheet.create({
         fontFamily: Fonts.sansBold,
 		color: Colors.textPrimary
     },
+	emptyText: {
+        textAlign: 'center',
+        marginTop: 20,
+        fontSize: 16,
+        fontFamily: Fonts.sans,
+        color: Colors.placeholder
+    }
 })
