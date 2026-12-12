@@ -21,6 +21,19 @@ const ownerProfile: UserOwnerProfile = {
 	avatarUri: null,
 }
 
+export const emptyPetProfile: PetProfile = {
+	id: '',
+	name: '',
+	type: '',
+	breed: '',
+	age: '',
+	avatarUri: null,
+	description: '',
+	fullDescription: '',
+	action: '',
+	vaccination: false,
+}
+
 const petProfile: PetProfile = {
 	id: 'temp-id',
 	name: 'Гудбой',

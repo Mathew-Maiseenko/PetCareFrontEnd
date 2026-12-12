@@ -18,7 +18,7 @@ import {
 	Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { updatePet } from '@/shared/api/pet'
+import { updatePet, createPet } from '@/shared/api/pet'
 import { profilePetToFormValues } from '../lib/profile-pet-to-form'
 import {
 	ProfilePetEditFormValues,
@@ -74,16 +74,27 @@ export function ProfilePetEditModal({
 		clearErrors()
 
 		try {
-			await updatePet(profile.id, {
-				name: values.name.trim(),
-				petType: values.type.trim(),
-				breed: values.breed.trim(),
-				age: parseInt(values.age) || 0,
-				description: profile.description || '',
-				isSterilized: profile.vaccination || false,
-				avatar: values.avatarUri || undefined,
-				gender: 'MALE',
-			})
+			if (profile.id) {
+				await updatePet(profile.id, {
+					name: values.name.trim(),
+					petType: values.type.trim(),
+					breed: values.breed.trim(),
+					age: parseInt(values.age) || 0,
+					description: profile.description || '',
+					isSterilized: profile.vaccination || false,
+					avatar: values.avatarUri || undefined,
+					gender: 'MALE',
+				})
+			} else {
+				await createPet({
+					name: values.name.trim(),
+					petType: values.type.trim(),
+					breed: values.breed.trim(),
+					age: parseInt(values.age) || 0,
+					description: '',
+					isSterilized: false,
+				})
+			}
 			await fetchPetsList()
 			return true
 		} catch (error) {

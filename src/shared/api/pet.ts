@@ -25,6 +25,17 @@ export type PetUpdateBody = {
 	characteristics?: string[]
 }
 
+export type PetCreateBody = {
+	name: string
+	petType: string
+	breed: string
+	age: number
+	description?: string
+	isSterilized?: boolean
+	avatar?: string
+	characteristics?: string[]
+}
+
 export const fetchMyPets = async (): Promise<PetApiResponse[]> => {
 	const { data } = await apiClient.get<PetApiResponse[]>('/pets')
 	return data
@@ -33,6 +44,14 @@ export const fetchMyPets = async (): Promise<PetApiResponse[]> => {
 export const updatePet = async (petId: string, body: PetUpdateBody) => {
 	const { data } = await apiClient.put<{ success: boolean }>(
 		`/pets/${petId}`,
+		body,
+	)
+	return data
+}
+
+export const createPet = async (body: PetCreateBody) => {
+	const { data } = await apiClient.post<{ id: string; success: boolean }>(
+		'/pets',
 		body,
 	)
 	return data
