@@ -1,7 +1,7 @@
 import { useUserProfileStore } from '@/entity/user/model'
 import { ProviderRole, PetProfile, UserRole } from '@/entity/user/types'
 import { useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { ActivityIndicator, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 
@@ -18,6 +18,9 @@ import AddPet from '@/shared/ui/Icons/AddPet'
 import { styles } from './styles'
 import { StyledButton } from '@/shared/ui/Button'
 import { RoleTabBar } from '@/shared/ui/RoleTabBar'
+import { useEffect } from 'react'
+import ArrowIcon from '@/shared/ui/Icons/Arrow'
+import { ProfilePetHeader } from './profile-pet-header'
 
 type ProfileScreenProps = {
 	role: ProviderRole
@@ -35,6 +38,45 @@ export function ProfilePetScreen({
 	const typedProfile = profile as PetProfile
 	const [isDetailsOpen, setIsDetailsOpen] = useState(false)
 	const [isEditOpen, setIsEditOpen] = useState(false)
+	const [isCreateMode, setIsCreateMode] = useState(false)
+
+	const petsList = useUserProfileStore(state => state.petsList)
+	const fetchPetsList = useUserProfileStore(state => state.fetchPetsList)
+	const [currentIndex, setCurrentIndex] = useState(0)
+
+	useEffect(() => {
+		if (role === UserRole.PET) {
+			fetchPetsList()
+		}
+	}, [role, fetchPetsList])
+
+	const emptyPet: PetProfile = {
+		id: '',
+		name: '',
+		type: '',
+		breed: '',
+		age: '',
+		avatarUri: null,
+		description: '',
+		fullDescription: '',
+		action: '',
+		vaccination: false,
+	}
+
+	const currentPet = isCreateMode
+		? emptyPet
+		: (petsList[currentIndex] as PetProfile | undefined)
+	if (!currentPet) {
+		return (
+			<SafeAreaView style={styles.screen} edges={['top']}>
+				<View
+					style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+				>
+					<ActivityIndicator size='large' />
+				</View>
+			</SafeAreaView>
+		)
+	}
 
 	const handlePressDetails = () => {
 		onPressDetails?.()
@@ -45,25 +87,40 @@ export function ProfilePetScreen({
 		router.push('/pet-owner/profile')
 	}
 
+	const canGoPrev = currentIndex > 0
+	const canGoNext = currentIndex < petsList.length - 1
+
+	const handlePrev = () => {
+		if (canGoPrev) setCurrentIndex(prev => prev - 1)
+	}
+
+	const handleNext = () => {
+		if (canGoNext) setCurrentIndex(prev => prev + 1)
+	}
+
 	return (
 		<SafeAreaView style={styles.screen} edges={['top']}>
 			<ScrollView style={styles.scrollView} contentContainerStyle={{ gap: 10 }}>
 				<View style={styles.topBlock}>
-					<ProfileHeader
-						onLogout={onLogout}
+					<ProfilePetHeader
 						onPressEdit={() => setIsEditOpen(true)}
+						onPrev={handlePrev}
+						onNext={handleNext}
+						canGoPrev={canGoPrev}
+						canGoNext={canGoNext}
+						title='Ваш питомец'
 					/>
 					<ProfileIdentity
-						name={typedProfile.name}
+						name={currentPet.name || 'Новый питомец'}
 						roleLabel={PROVIDER_ROLE_LABEL[role]}
-						avatarUri={typedProfile.avatarUri}
+						avatarUri={currentPet.avatarUri || null}
 					/>
-					<ProfileTypePet type={typedProfile.type} />
-					<ProfileBreedPet breed={typedProfile.breed} />
+					<ProfileTypePet type={currentPet.type || ''} />
+					<ProfileBreedPet breed={currentPet.breed || ''} />
 				</View>
 				<View style={styles.cardsSection}>
 					<ProfileDescriptionCard
-						description={typedProfile.description}
+						description={currentPet.description}
 						onPressDetails={handlePressDetails}
 					/>
 					<ProfileSwitch
@@ -78,10 +135,16 @@ export function ProfilePetScreen({
 							marginLeft: '5%',
 						}}
 					>
-						<StyledButton style={{ width: '17%' }}>
+						<StyledButton
+							style={{ width: 60, height: 60 }}
+							onPress={() => {
+								setIsCreateMode(true)
+								setIsEditOpen(true)
+							}}
+						>
 							<AddPet color='#000000' />
 						</StyledButton>
-						<StyledButton style={{ width: '80%' }} onPress={handleNavigate}>
+						<StyledButton style={{ width: '75%' }} onPress={handleNavigate}>
 							Личный кабинет хозяина
 						</StyledButton>
 					</View>
@@ -90,13 +153,16 @@ export function ProfilePetScreen({
 			<ProfilePetDetailsSheet
 				visible={isDetailsOpen}
 				onClose={() => setIsDetailsOpen(false)}
-				profile={typedProfile}
+				profile={currentPet!}
 			/>
 			<ProfilePetEditModal
 				visible={isEditOpen}
 				role={UserRole.PET}
-				profile={typedProfile}
-				onClose={() => setIsEditOpen(false)}
+				profile={currentPet!}
+				onClose={() => {
+					setIsEditOpen(false)
+					setIsCreateMode(false)
+				}}
 			/>
 		</SafeAreaView>
 	)

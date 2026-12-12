@@ -14,6 +14,8 @@ import { styles } from './styles'
 import { StyledButton } from '@/shared/ui/Button'
 import { RoleTabBar } from '@/shared/ui/RoleTabBar'
 import { useRouter } from 'expo-router'
+import { useEffect } from 'react'
+import { ProfileOwnerHeader } from './profile-petowner-header'
 
 type ProfileScreenProps = {
 	role: ProviderRole
@@ -27,6 +29,15 @@ export function ProfileOwnerScreen({ role, onLogout }: ProfileScreenProps) {
 	const typedProfile = profile as UserOwnerProfile
 	const [isEditOpen, setIsEditOpen] = useState(false)
 
+	const fetchOwnerProfile = useUserProfileStore(
+		state => state.fetchOwnerProfile,
+	)
+	useEffect(() => {
+		if (role === 'pet_owner' && !typedProfile.name) {
+			fetchOwnerProfile()
+		}
+	}, [role, typedProfile.name, fetchOwnerProfile])
+
 	const router = useRouter()
 	const handleNavigate = () => {
 		router.push('/pet-owner/profile/petprofile')
@@ -36,7 +47,7 @@ export function ProfileOwnerScreen({ role, onLogout }: ProfileScreenProps) {
 		<SafeAreaView style={styles.screen} edges={['top']}>
 			<ScrollView style={styles.scrollView} contentContainerStyle={{ gap: 10 }}>
 				<View style={styles.topBlock}>
-					<ProfileHeader
+					<ProfileOwnerHeader
 						onLogout={onLogout}
 						onPressEdit={() => setIsEditOpen(true)}
 					/>

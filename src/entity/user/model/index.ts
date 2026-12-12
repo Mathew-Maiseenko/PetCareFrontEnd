@@ -9,18 +9,33 @@ import {
 	UserProfile,
 	UserRole,
 } from '../types'
+import { fetchOwnerProfile as apiFetchOwnerProfile } from '@/shared/api/ownerProfile'
+import { fetchMyPets } from '@/shared/api/pet'
 
 const emptyProviderProfile = createEmptyProviderProfile()
 const ownerProfile: UserOwnerProfile = {
-	name: 'Оксана',
-	firstName: 'Оксана',
+	name: '',
+	firstName: '',
 	birthDate: '',
-	phone: '+375331234567',
-	avatarUri:
-		'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8AeexxOjs4Uc386Cv8RL1q8FmEp6wrvxsZIW8xtSTVw&s=10',
+	phone: '',
+	avatarUri: null,
+}
+
+export const emptyPetProfile: PetProfile = {
+	id: '',
+	name: '',
+	type: '',
+	breed: '',
+	age: '',
+	avatarUri: null,
+	description: '',
+	fullDescription: '',
+	action: '',
+	vaccination: false,
 }
 
 const petProfile: PetProfile = {
+	id: 'temp-id',
 	name: 'Гудбой',
 	type: 'Собака',
 	breed: 'Хаски',
@@ -47,6 +62,9 @@ export type UserProfileState = {
 		role: ProviderRole,
 		patch: Partial<SharedProfileFields>,
 	) => void
+	fetchOwnerProfile: () => Promise<void>
+	petsList: PetProfile[]
+	fetchPetsList: () => Promise<void>
 }
 
 export const useUserProfileStore = create<UserProfileState>()(
@@ -75,6 +93,52 @@ export const useUserProfileStore = create<UserProfileState>()(
 						} as UserProfile | UserOwnerProfile | PetProfile,
 					},
 				})),
+			fetchOwnerProfile: async () => {
+				try {
+					const data = await apiFetchOwnerProfile()
+					const mappedProfile: UserOwnerProfile = {
+						name: data.name || '',
+						firstName: data.name || '',
+						birthDate: '',
+						phone: data.phone,
+						avatarUri: data.avatar,
+					}
+
+					set(state => ({
+						profiles: {
+							...state.profiles,
+							[UserRole.PET_OWNER]: mappedProfile,
+						},
+					}))
+				} catch (error) {
+					console.error('Ошибка загрузки профиля владельца:', error)
+				}
+			},
+			petsList: [],
+			fetchPetsList: async () => {
+				try {
+					const data = await fetchMyPets()
+					const mappedPets: PetProfile[] = data.map(pet => ({
+						id: pet.id,
+						name: pet.name || 'Без имени',
+						type: pet.type || 'Не указан',
+						breed: pet.breed,
+						age: pet.age ? `${pet.age} лет` : '',
+						avatarUri: pet.avatar,
+						description: pet.description || '',
+						vaccination: false,
+						fullDescription: pet.description || '',
+						action:
+							pet.characteristics && pet.characteristics.length > 0
+								? pet.characteristics.join(', ')
+								: 'Не указано',
+					}))
+
+					set({ petsList: mappedPets })
+				} catch (error) {
+					console.error('Ошибка загрузки списка питомцев:', error)
+				}
+			},
 		}),
 		{ name: 'UserProfileStore' },
 	),
