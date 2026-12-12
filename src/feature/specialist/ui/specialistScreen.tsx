@@ -186,7 +186,7 @@ export function SpecialistScreen() {
 
             </ScrollView>
 
-            <SpecialistFooter price={`${master.price} бел. р. /час`} />
+            <SpecialistFooter price={`${master.price} бел. р. /час`} onPress={() => setIsCalendarOpen(true)}/>
             <ProfileDetailsSheet 
                 visible={isInfoOpen} 
                 onClose={() => setIsInfoOpen(false)} 
