@@ -10,7 +10,7 @@ export const buildRegistrationPayload = (
 	values: RegistrationFormValues,
 	role: UserRole,
 ): RegistrationPayload | null => {
-	const meta = { phone: values.phone.trim(), country: values.country }
+	const meta = { phone: values.phone.trim() }
 
 	if (role === UserRole.PET_OWNER) {
 		return {

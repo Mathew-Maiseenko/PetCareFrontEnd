@@ -6,11 +6,6 @@ export enum UserRole {
 	PET = 'pet',
 }
 
-export enum UserCountry {
-	Russia = 'Россия',
-	Belarus = 'Беларусь',
-}
-
 export type ProviderRole =
 	UserRole.PET_NURSE | UserRole.PET_HOTEL | UserRole.PET_OWNER | UserRole.PET
 
@@ -19,7 +14,6 @@ export type UserProfile = {
 	firstName: string
 	birthDate: string
 	phone: string
-	country: UserCountry
 	avatarUri: string | null
 	description: string
 	fullDescription: string

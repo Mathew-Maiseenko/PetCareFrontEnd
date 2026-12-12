@@ -1,4 +1,3 @@
-import { UserCountry } from '@/entity/user/types'
 import { validateName } from '@/feature/registr/lib/validation/name'
 import { validatePhone } from '@/feature/registr/lib/validation/phone'
 import {
@@ -15,11 +14,11 @@ export type ProfileEditFormValues = {
 	avatarUri: string | null
 }
 
-export const validateProfileEditForm = (
-	{ firstName, phone }: Pick<ProfileEditFormValues, 'firstName' | 'phone'>,
-	country: UserCountry,
-): FieldsValidationResult<ProfileEditField> =>
+export const validateProfileEditForm = ({
+	firstName,
+	phone,
+}: Pick<ProfileEditFormValues, 'firstName' | 'phone'>): FieldsValidationResult<ProfileEditField> =>
 	collectFieldErrors([
 		['firstName', validateName(firstName)],
-		['phone', validatePhone(phone, country)],
+		['phone', validatePhone(phone)],
 	])

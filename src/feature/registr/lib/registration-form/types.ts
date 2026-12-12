@@ -1,8 +1,5 @@
-import { UserCountry } from '@/entity/user/types'
-
 export type RegistrationFormValues = {
 	selectedRoleId: number
-	country: UserCountry
 	phone: string
 	name: string
 	password: string

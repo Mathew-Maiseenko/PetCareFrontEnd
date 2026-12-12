@@ -85,7 +85,7 @@ export default function LogInScreen() {
 					render={({ field: { value, onChange }, fieldState }) => (
 						<View style={styles.field}>
 							<StyledInput
-								placeholder='Номер телефона'
+								placeholder='+375 (44) 99 999 99'
 								value={value}
 								onChangeText={text => {
 									onChange(text)
