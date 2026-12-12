@@ -19,6 +19,8 @@ import { styles } from './styles'
 import { StyledButton } from '@/shared/ui/Button'
 import { RoleTabBar } from '@/shared/ui/RoleTabBar'
 import { useEffect } from 'react'
+import ArrowIcon from '@/shared/ui/Icons/Arrow'
+import { ProfilePetHeader } from './profile-pet-header'
 
 type ProfileScreenProps = {
 	role: ProviderRole
@@ -85,16 +87,28 @@ export function ProfilePetScreen({
 		router.push('/pet-owner/profile')
 	}
 
+	const canGoPrev = currentIndex > 0
+	const canGoNext = currentIndex < petsList.length - 1
+
+	const handlePrev = () => {
+		if (canGoPrev) setCurrentIndex(prev => prev - 1)
+	}
+
+	const handleNext = () => {
+		if (canGoNext) setCurrentIndex(prev => prev + 1)
+	}
+
 	return (
 		<SafeAreaView style={styles.screen} edges={['top']}>
 			<ScrollView style={styles.scrollView} contentContainerStyle={{ gap: 10 }}>
 				<View style={styles.topBlock}>
-					<ProfileHeader
-						onLogout={onLogout}
-						onPressEdit={() => {
-							if (isCreateMode) setIsEditOpen(true)
-							else setIsEditOpen(false)
-						}}
+					<ProfilePetHeader
+						onPressEdit={() => setIsEditOpen(true)}
+						onPrev={handlePrev}
+						onNext={handleNext}
+						canGoPrev={canGoPrev}
+						canGoNext={canGoNext}
+						title='Ваш питомец'
 					/>
 					<ProfileIdentity
 						name={currentPet.name || 'Новый питомец'}
@@ -122,7 +136,7 @@ export function ProfilePetScreen({
 						}}
 					>
 						<StyledButton
-							style={{ width: '17%' }}
+							style={{ width: 60, height: 60 }}
 							onPress={() => {
 								setIsCreateMode(true)
 								setIsEditOpen(true)
@@ -130,7 +144,7 @@ export function ProfilePetScreen({
 						>
 							<AddPet color='#000000' />
 						</StyledButton>
-						<StyledButton style={{ width: '80%' }} onPress={handleNavigate}>
+						<StyledButton style={{ width: '75%' }} onPress={handleNavigate}>
 							Личный кабинет хозяина
 						</StyledButton>
 					</View>
