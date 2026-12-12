@@ -77,11 +77,6 @@ export function FiltersScreen() {
         if (selectedCities.length > 0) {
             params.append('city', selectedCities.join(','))
         }
-
-        if (selectedDate) {
-            const [day, month, year] = selectedDate.split('.')
-            params.append('date', `${year}-${month}-${day}`)
-        }
         router.push(`/pet-owner/search?${params.toString()}`)
     }
 
