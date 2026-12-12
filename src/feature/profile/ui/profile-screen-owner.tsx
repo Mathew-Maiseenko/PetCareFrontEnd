@@ -15,6 +15,7 @@ import { StyledButton } from '@/shared/ui/Button'
 import { RoleTabBar } from '@/shared/ui/RoleTabBar'
 import { useRouter } from 'expo-router'
 import { useEffect } from 'react'
+import { ProfileOwnerHeader } from './profile-petowner-header'
 
 type ProfileScreenProps = {
 	role: ProviderRole
@@ -46,7 +47,7 @@ export function ProfileOwnerScreen({ role, onLogout }: ProfileScreenProps) {
 		<SafeAreaView style={styles.screen} edges={['top']}>
 			<ScrollView style={styles.scrollView} contentContainerStyle={{ gap: 10 }}>
 				<View style={styles.topBlock}>
-					<ProfileHeader
+					<ProfileOwnerHeader
 						onLogout={onLogout}
 						onPressEdit={() => setIsEditOpen(true)}
 					/>
