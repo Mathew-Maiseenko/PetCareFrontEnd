@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native'
 
 import { styles } from './styles'
 import SettingsIcon from '@/shared/ui/Icons/Settings'
+import { router } from 'expo-router'
 
 type ProfileHeaderProps = {
 	onLogout: () => void
@@ -28,7 +29,7 @@ export function ProfileOwnerHeader({
 					<ProfileEditIcon width={28} height={34} />
 				</Pressable>
 				<Pressable
-					onPress={onLogout}
+					onPress={() => router.push('/pet-owner/settings')}
 					style={({ pressed }) => [
 						styles.headerButton,
 						pressed && { opacity: 0.6 },

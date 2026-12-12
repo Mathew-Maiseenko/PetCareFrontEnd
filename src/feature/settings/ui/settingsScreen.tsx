@@ -6,7 +6,10 @@ import BlockIcon from '@/shared/ui/Icons/Block'
 import { StyledButton } from '@/shared/ui/Button'
 import ArrowIcon from '@/shared/ui/Icons/BackButton'
 
-export function SettingsScreen() {
+type ProfileHeaderProps = {
+	onLogout: () => void
+}
+export function SettingsScreen({ onLogout }: ProfileHeaderProps) {
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -30,7 +33,7 @@ export function SettingsScreen() {
             </ScrollView>
 
             <View style={styles.footer}>
-                <StyledButton>
+                <StyledButton onPress={onLogout}>
                     Выйти
                 </StyledButton>
             </View>
