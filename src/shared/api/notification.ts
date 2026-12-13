@@ -31,3 +31,10 @@ export const acceptBooking = async (id: string) => {
 	)
 	return data
 }
+
+export const rejectBooking = async (id: string) => {
+	const { data } = await apiClient.post<{ success: boolean; status: string }>(
+		`/notifications/${id}/reject`,
+	)
+	return data
+}
