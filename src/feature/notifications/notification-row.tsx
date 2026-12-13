@@ -2,18 +2,55 @@ import React from 'react'
 import { View, Text, StyleSheet, Image } from 'react-native'
 import { NotificationItem } from '@/entity/notifications/types'
 import { StatusBadge } from './status-badge'
+import { SitterNotificationApiResponse } from '@/shared/api/notification'
+import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
 
-export const NotificationRow = ({ item }: { item: NotificationItem }) => {
+type Props = {
+	item: SitterNotificationApiResponse
+}
+
+export const NotificationRow = ({ item }: Props) => {
+	const timeDisplay =
+		item.startTime && item.endTime
+			? `(${item.startTime} - ${item.endTime})`
+			: ''
+
+	const avatarUrl = resolveApiMediaUrl(item.avatar)
+
+	const getStatusText = () => {
+		switch (item.bookingStatus) {
+			case 'PENDING':
+				return 'Ожидание'
+			case 'ACCEPTED':
+				return 'Принято'
+			case 'REJECTED':
+				return 'Отказано'
+			case 'CANCELLED':
+				return 'Отменено'
+			case 'COMPLETED':
+				return 'Завершено'
+			default:
+				return 'Ожидание'
+		}
+	}
+
 	return (
 		<View style={styles.row}>
-			<Image source={{ uri: item.avatarUri }} style={styles.avatar} />
+			<Image
+				source={{
+					uri:
+						avatarUrl ||
+						'https://cdn-icons-png.flaticon.com/512/12828/12828286.png',
+				}}
+				style={styles.avatar}
+			/>
 			<View style={styles.textContainer}>
 				<Text style={styles.name}>{item.name}</Text>
 				<Text style={styles.dateValue}>
-					Забронировано на {item.date} ({item.time})
+					Забронировано на {item.date} ({timeDisplay})
 				</Text>
 			</View>
-			<StatusBadge status={item.status} />
+			<StatusBadge status={getStatusText() as any} />
 		</View>
 	)
 }
@@ -34,6 +71,7 @@ const styles = StyleSheet.create({
 	textContainer: {
 		justifyContent: 'center',
 		width: 160,
+		flex: 1,
 	},
 	name: {
 		fontSize: 15,

@@ -9,6 +9,7 @@ export type SitterNotificationApiResponse = {
 	startTime: string
 	endTime: string
 	status: 'new' | 'older'
+	bookingStatus: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED'
 }
 
 export type PageResponse<T> = {
