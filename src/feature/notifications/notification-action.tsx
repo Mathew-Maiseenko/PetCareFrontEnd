@@ -1,13 +1,33 @@
 import React from 'react'
-import { View, StyleSheet, TouchableOpacity, Text } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, Text, Alert } from 'react-native'
 import Reject from '@/shared/ui/Icons/Reject'
 import { StyledButton } from '@/shared/ui/Button'
 import { useRouter } from 'expo-router'
+import { acceptBooking } from '@/shared/api/notification'
 
-export function NotificationAction() {
+type Props = {
+	notificationId: string
+	clientId: string
+	onSuccess: () => void
+}
+
+export function NotificationAction({
+	notificationId,
+	clientId,
+	onSuccess,
+}: Props) {
 	const router = useRouter()
 	const handleNavigate = () => {
 		router.push('/sitter/notifications/petowner')
+	}
+
+	const handleAccept = async () => {
+		try {
+			await acceptBooking(notificationId)
+			onSuccess()
+		} catch (error) {
+			Alert.alert('Ошибка', 'Не удалось принять заявку')
+		}
 	}
 	return (
 		<View style={styles.container}>
@@ -15,7 +35,7 @@ export function NotificationAction() {
 				<Reject style={styles.rejectButton} />
 			</TouchableOpacity>
 			<TouchableOpacity>
-				<StyledButton onPress={handleNavigate} style={styles.acceptButton}>
+				<StyledButton onPress={handleAccept} style={styles.acceptButton}>
 					<Text style={styles.acceptButtonText}>Принять</Text>
 				</StyledButton>
 			</TouchableOpacity>

@@ -5,9 +5,10 @@ import { SitterNotificationApiResponse } from '@/shared/api/notification'
 
 type Props = {
 	item: SitterNotificationApiResponse
+	onUpdate: () => void
 }
 
-export const SitterNotificationRow = ({ item }: Props) => {
+export const SitterNotificationRow = ({ item, onUpdate }: Props) => {
 	return (
 		<View style={styles.row}>
 			<View style={styles.leftContent}>
@@ -28,7 +29,11 @@ export const SitterNotificationRow = ({ item }: Props) => {
 				</View>
 			</View>
 
-			<NotificationAction />
+			<NotificationAction
+				notificationId={item.id}
+				clientId={item.clientId}
+				onSuccess={onUpdate}
+			/>
 		</View>
 	)
 }

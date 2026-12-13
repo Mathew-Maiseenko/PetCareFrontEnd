@@ -24,3 +24,10 @@ export const fetchNotifications = async (
 	)
 	return data
 }
+
+export const acceptBooking = async (id: string) => {
+	const { data } = await apiClient.post<{ success: boolean; status: string }>(
+		`/notifications/${id}/accept`,
+	)
+	return data
+}

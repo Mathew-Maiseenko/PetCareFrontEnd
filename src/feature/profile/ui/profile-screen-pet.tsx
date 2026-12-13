@@ -144,8 +144,8 @@ export function ProfilePetScreen({
 						>
 							<AddPet color='#000000' />
 						</StyledButton>
-						<StyledButton style={{ width: '75%' }} onPress={handleNavigate}>
-							Личный кабинет хозяина
+						<StyledButton style={{ width: '80%' }} onPress={handleNavigate}>
+							Профиль хозяина
 						</StyledButton>
 					</View>
 				</View>

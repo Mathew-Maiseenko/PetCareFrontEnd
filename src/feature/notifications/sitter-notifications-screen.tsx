@@ -66,7 +66,11 @@ export function SitterNotificationsScreen() {
 					</Text>
 				) : (
 					notifications.map(item => (
-						<SitterNotificationRow key={item.id} item={item} />
+						<SitterNotificationRow
+							key={item.id}
+							item={item}
+							onUpdate={loadData}
+						/>
 					))
 				)}
 			</ScrollView>
