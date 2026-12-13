@@ -1,21 +1,30 @@
 import React from 'react'
 import { View, Text, StyleSheet, Image } from 'react-native'
-import { SitterNotificationItem } from '@/entity/notifications/types'
 import { NotificationAction } from './notification-action'
+import { SitterNotificationApiResponse } from '@/shared/api/notification'
 
 type Props = {
-	item: SitterNotificationItem
+	item: SitterNotificationApiResponse
 }
 
 export const SitterNotificationRow = ({ item }: Props) => {
 	return (
 		<View style={styles.row}>
 			<View style={styles.leftContent}>
-				<Image source={{ uri: item.avatarUri }} style={styles.avatar} />
+				<Image
+					source={{
+						uri:
+							item.avatar ||
+							'https://cdn-icons-png.flaticon.com/512/12828/12828286.png',
+					}}
+					style={styles.avatar}
+				/>
 				<View style={styles.textContainer}>
 					<Text style={styles.name}>{item.name}</Text>
 					<Text style={styles.dateValue}>{item.date}</Text>
-					<Text style={styles.dateValue}>({item.time})</Text>
+					<Text style={styles.dateValue}>
+						({item.startTime} - {item.endTime})
+					</Text>
 				</View>
 			</View>
 

@@ -1,10 +1,56 @@
 import React from 'react'
-import { View, Text, StyleSheet, ScrollView } from 'react-native'
+import {
+	View,
+	Text,
+	StyleSheet,
+	ScrollView,
+	Alert,
+	ActivityIndicator,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { DATA_SITTER_NOTIFICATIONS } from '@/entity/notifications/model'
 import { SitterNotificationRow } from './sitter-notification-row'
+import {
+	fetchNotifications,
+	SitterNotificationApiResponse,
+} from '@/shared/api/notification'
+import { useState, useEffect } from 'react'
 
 export function SitterNotificationsScreen() {
+	const [notifications, setNotifications] = useState<
+		SitterNotificationApiResponse[]
+	>([])
+	const [isLoading, setIsLoading] = useState(true)
+
+	useEffect(() => {
+		loadData()
+	}, [])
+
+	const loadData = async () => {
+		try {
+			setIsLoading(true)
+			const data = await fetchNotifications('new')
+			setNotifications(data)
+		} catch (error) {
+			console.error('Ошибка загрузки:', error)
+			Alert.alert('Ошибка', 'Не удалось загрузить уведомления')
+		} finally {
+			setIsLoading(false)
+		}
+	}
+
+	if (isLoading) {
+		return (
+			<SafeAreaView style={styles.screen} edges={['top']}>
+				<View
+					style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+				>
+					<ActivityIndicator size='large' />
+				</View>
+			</SafeAreaView>
+		)
+	}
+
 	return (
 		<SafeAreaView style={styles.screen} edges={['top']}>
 			<View style={styles.header}>
@@ -12,9 +58,17 @@ export function SitterNotificationsScreen() {
 			</View>
 			<ScrollView contentContainerStyle={styles.scrollContent}>
 				<Text style={styles.groupTitle}>Недавнее</Text>
-				{DATA_SITTER_NOTIFICATIONS.map(item => (
-					<SitterNotificationRow key={item.id} item={item} />
-				))}
+				{notifications.length === 0 ? (
+					<Text
+						style={{ textAlign: 'center', color: '#A0A0A0', marginTop: 20 }}
+					>
+						Новых уведомлений нет
+					</Text>
+				) : (
+					notifications.map(item => (
+						<SitterNotificationRow key={item.id} item={item} />
+					))
+				)}
 			</ScrollView>
 		</SafeAreaView>
 	)
