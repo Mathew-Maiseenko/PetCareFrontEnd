@@ -10,27 +10,27 @@ export default function SearchScreen() {
     const { q } = useLocalSearchParams()
     return (
         <View style={styles.screen}>
-            <SearchHeader/>
+            <SearchHeader />
             <View>
-				<SearchBar 
-                    style={{marginTop: 20}}
-                    onFocus={() => {}} 
-                    onBlur={() => {}} 
-                    initialText={q as String}
+                <SearchBar
+                    style={{ marginTop: 20 }}
+                    onFocus={() => { }}
+                    onBlur={() => { }}
+                    initialText={q as string}
                     onClearPress={() => router.push('/pet-owner/main?focus=true')}
-                    onEditPress={(text: string) => router.push(`/pet-owner/main?focus=true&q=${text}`)}/> 
-			</View>
-			<SearchFilters />
-			<ScrollView showsVerticalScrollIndicator={false}>
-				<SearchResults />
-			</ScrollView>
+                    onEditPress={(text: string) => router.push(`/pet-owner/main?focus=true&q=${text}`)} />
+            </View>
+            <SearchFilters />
+            <ScrollView showsVerticalScrollIndicator={false}>
+                <SearchResults />
+            </ScrollView>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
-	screen: { 
-        flex: 1, 
-        backgroundColor: Colors.backgroundPrimary 
+    screen: {
+        flex: 1,
+        backgroundColor: Colors.backgroundPrimary
     },
 })
