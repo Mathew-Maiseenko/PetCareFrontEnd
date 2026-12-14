@@ -129,7 +129,7 @@ export function SpecialistScreen() {
             return;
         }
         try {
-            await blockUser(id as string);
+            await blockUser({ blockedId: id as string });
         }
         catch (err) {
             console.error('Ошибка блокировки', err);
