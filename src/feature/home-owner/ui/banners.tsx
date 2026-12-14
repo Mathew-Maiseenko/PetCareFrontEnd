@@ -1,9 +1,10 @@
-import { FlatList, Image, View, StyleSheet, Dimensions, ActivityIndicator } from 'react-native'
+import { FlatList, Image, View, StyleSheet, Dimensions, ActivityIndicator, Text } from 'react-native'
 import { fetchBanners, BannerDto } from '../api/service-banners'
 import { useEffect, useState } from 'react'
+import { Colors, Fonts } from '@/shared/styles'
 
 const { width } = Dimensions.get('window')
-const BANNER_WIDTH = width * 0.88 
+const BANNER_WIDTH = width * 0.88
 const SPACING = 12
 const LOCAL_BANNERS: Record<string, any> = {
 	'banner.jpg': require('@/assets/images/banner.png'),
@@ -30,7 +31,7 @@ export default function BannerCarousel() {
 	}
 
 	if (banners.length === 0) {
-		return null
+		return <Text style={styles.emptyText}>Нет баннеров</Text>
 	}
 	return (
 		<View style={styles.container}>
@@ -38,27 +39,27 @@ export default function BannerCarousel() {
 				data={banners}
 				horizontal
 				showsHorizontalScrollIndicator={false}
-				snapToInterval={BANNER_WIDTH + SPACING} 
+				snapToInterval={BANNER_WIDTH + SPACING}
 				decelerationRate='fast'
-                initialScrollIndex={1}
-                getItemLayout={(data, index) => ({
+				initialScrollIndex={1}
+				getItemLayout={(data, index) => ({
 					length: BANNER_WIDTH + SPACING,
 					offset: (BANNER_WIDTH + SPACING) * index,
 					index,
 				})}
-				contentContainerStyle={{ 
-					paddingHorizontal: (width - BANNER_WIDTH) / 2 
+				contentContainerStyle={{
+					paddingHorizontal: (width - BANNER_WIDTH) / 2
 				}}
 				renderItem={({ item }) => {
-					const imageSource = LOCAL_BANNERS[item.imageUrl] || LOCAL_BANNERS['banner.jpg']
+					const imageSource = LOCAL_BANNERS[item.imageUrl]
 					return (
 						<View style={styles.bannerWrapper}>
-						<Image 
-							source={imageSource}
-							style={styles.bannerImage} 
-							resizeMode='cover' 
-						/>
-					</View>
+							<Image
+								source={imageSource}
+								style={styles.bannerImage}
+								resizeMode='cover'
+							/>
+						</View>
 					)
 				}}
 				keyExtractor={(item) => item.id}
@@ -80,4 +81,11 @@ const styles = StyleSheet.create({
 		height: 188,
 		borderRadius: 22,
 	},
+	emptyText: {
+		textAlign: 'center',
+		marginTop: 20,
+		fontSize: 16,
+		fontFamily: Fonts.sans,
+		color: Colors.placeholder
+	}
 })
