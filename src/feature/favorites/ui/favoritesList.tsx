@@ -1,17 +1,17 @@
 import { View, Text, Image, StyleSheet, Pressable, ActivityIndicator } from 'react-native'
 import { Colors, Fonts } from '@/shared/styles'
 import { useEffect, useState } from 'react'
-import { fetchFavorites, removeFromFavorites } from '../api/service-favorites'
+import { fetchFavorites, removeFromFavorites, FavoriteDto, AddFavoriteRequest } from '../api/service-favorites'
 import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
 
 const DEFAULT_AVATAR = require('@/assets/images/default_avatar.png');
 export function FavoritesList() {
-	const [favorites, setFavorites] = useState<{ id: string, name: string, avatar: string | null, role: string }[]>([])
+    const [favorites, setFavorites] = useState<FavoriteDto[]>([])
     const [loading, setLoading] = useState(true)
-	const loadFavorites = () => {
+    const loadFavorites = () => {
         fetchFavorites()
             .then(data => {
-                setFavorites(data as any)
+                setFavorites(data)
                 setLoading(false)
             })
             .catch(err => {
@@ -31,26 +31,26 @@ export function FavoritesList() {
     if (favorites.length === 0) {
         return <Text style={styles.emptyText}>Нет избранных</Text>
     }
-	const handleRemove = async (masterId: string) => {
+    const handleRemove = async (masterId: string) => {
         try {
             await removeFromFavorites(masterId);
             loadFavorites();
-        } 
-		catch (err) {
+        }
+        catch (err) {
             console.error('Ошибка удаления из избранного', err);
         }
     };
     return (
         <View style={styles.container}>
             {favorites.map((person) => {
-				let avatarSource = DEFAULT_AVATAR;
+                let avatarSource = DEFAULT_AVATAR;
                 if (person.avatar) {
                     avatarSource = { uri: resolveApiMediaUrl(person.avatar) || '' };
                 }
-				return (
+                return (
                     <View key={person.id} style={styles.personRow}>
                         <View style={styles.leftSide}>
-                            <Image source={avatarSource} style={styles.avatar}/>
+                            <Image source={avatarSource} style={styles.avatar} />
                             <View style={styles.info}>
                                 <Text style={styles.name}>{person.name}</Text>
                                 <Text style={styles.role}>{person.role}</Text>
@@ -60,7 +60,8 @@ export function FavoritesList() {
                             <Text style={styles.deleteText}>Удалить</Text>
                         </Pressable>
                     </View>
-            )})}
+                )
+            })}
         </View>
     )
 }
@@ -70,49 +71,49 @@ const styles = StyleSheet.create({
     container: {
         backgroundColor: Colors.backgroundPrimary,
     },
-	personRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-		paddingHorizontal: 24,
-		marginBottom: 21,
-	},
-	leftSide: {
-		flexDirection: 'row',
-	},
-	avatar: {
-		width: 59,
-		height: 59,
-		borderRadius: 30,
-		marginRight: 13
-	},
-	info: {
-		justifyContent: 'center',
-	},
-	name: {
-		fontSize: 20,
-		fontFamily: Fonts.sansBold,
-		color: Colors.textPrimary,
-		marginBottom: 3,
+    personRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 24,
+        marginBottom: 21,
+    },
+    leftSide: {
+        flexDirection: 'row',
+    },
+    avatar: {
+        width: 59,
+        height: 59,
+        borderRadius: 30,
+        marginRight: 13
+    },
+    info: {
+        justifyContent: 'center',
+    },
+    name: {
+        fontSize: 20,
+        fontFamily: Fonts.sansBold,
+        color: Colors.textPrimary,
+        marginBottom: 3,
         fontWeight: 600
-	},
-	role: {
-		fontSize: 15,
-		fontFamily: Fonts.sans,
-		color: Colors.placeholder,
-	},
-	deleteButton: {
-		backgroundColor: '#EBEBEB',
-		paddingVertical: 10,
-		paddingHorizontal: 18,
-		borderRadius: 5,
-	},
-	deleteText: {
-		fontSize: 14,
-		fontFamily: Fonts.sansBold,
-		color: Colors.textPrimary
-	},
-	emptyText: {
+    },
+    role: {
+        fontSize: 15,
+        fontFamily: Fonts.sans,
+        color: Colors.placeholder,
+    },
+    deleteButton: {
+        backgroundColor: '#EBEBEB',
+        paddingVertical: 10,
+        paddingHorizontal: 18,
+        borderRadius: 5,
+    },
+    deleteText: {
+        fontSize: 14,
+        fontFamily: Fonts.sansBold,
+        color: Colors.textPrimary
+    },
+    emptyText: {
         textAlign: 'center',
         marginTop: 20,
         fontSize: 16,

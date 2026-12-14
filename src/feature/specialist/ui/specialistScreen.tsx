@@ -22,11 +22,11 @@ import axios from 'axios'
 
 const getRoleName = (role: string) => {
     if (role === 'pet_nurse') {
-		return 'Зооняня';
-	}
+        return 'Зооняня';
+    }
     if (role === 'pet_hotel') {
-		return 'Зоогостиница';
-	}
+        return 'Зоогостиница';
+    }
     return role;
 };
 const defaultAvatarSource = Image.resolveAssetSource(require('@/assets/images/default_avatar.png'));
@@ -55,14 +55,16 @@ export function SpecialistScreen() {
     const [isInfoOpen, setIsInfoOpen] = useState(false)
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isCalendarOpen, setIsCalendarOpen] = useState(false)
-    const [headerHeight, setHeaderHeight] = useState(0) 
+    const [headerHeight, setHeaderHeight] = useState(0)
     const [master, setMaster] = useState<MasterDetailsDto | null>(null)
     const [loading, setLoading] = useState(true)
     const [isFavorite, setIsFavorite] = useState(false)
     const [busyDates, setBusyDates] = useState<string[]>()
     const [months, setMonths] = useState<Date[]>([])
     useEffect(() => {
-        if (!id) return;
+        if (!id) {
+            return;
+        }
         fetchMasterDetails(id as string)
             .then(data => {
                 setMaster(data)
@@ -79,11 +81,11 @@ export function SpecialistScreen() {
             return;
         }
         fetchFavorites()
-        .then(data => {
-            const found = data.some(fav => fav.id === id)
-            setIsFavorite(found)
-        })
-        .catch(err => console.error('Ошибка загрузки избранного', err))
+            .then(data => {
+                const found = data.some(fav => fav.id === id)
+                setIsFavorite(found)
+            })
+            .catch(err => console.error('Ошибка загрузки избранного', err))
     }, [id])
 
     useEffect(() => {
@@ -93,10 +95,10 @@ export function SpecialistScreen() {
         const { from, to, months: m } = getDateRange();
         setMonths(m);
         fetchBusyDays(id as string, from, to)
-        .then(data => {
-            setBusyDates(data.map(item => item.date))
-        })
-        .catch(err => console.error('Ошибка загрузки занятых дней', err))
+            .then(data => {
+                setBusyDates(data.map(item => item.date))
+            })
+            .catch(err => console.error('Ошибка загрузки занятых дней', err))
     }, [id])
 
     const toggleFavorite = async () => {
@@ -106,12 +108,12 @@ export function SpecialistScreen() {
         try {
             if (isFavorite) {
                 await removeFromFavorites(id as string)
-            } 
+            }
             else {
-                await addToFavorites(id as string)
+                await addToFavorites({ masterId: id as string })
             }
             setIsFavorite(!isFavorite)
-        } 
+        }
         catch (err: unknown) {
             if (axios.isAxiosError(err) && err.response?.status === 400) {
                 Alert.alert('Ошибка', 'Нельзя добавить в избранное заблокированного пользователя');
@@ -123,10 +125,12 @@ export function SpecialistScreen() {
     }
 
     const handleBlock = async () => {
-        if (!id) return;
+        if (!id) {
+            return;
+        }
         try {
             await blockUser(id as string);
-        } 
+        }
         catch (err) {
             console.error('Ошибка блокировки', err);
         }
@@ -160,18 +164,18 @@ export function SpecialistScreen() {
     return (
         <View style={styles.container}>
             <View style={styles.fixedHeader} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
-                <SpecialistHeader onPressMenu={() => setIsMenuOpen(true)} onPressHeart={toggleFavorite} isFavorite={isFavorite}/>
+                <SpecialistHeader onPressMenu={() => setIsMenuOpen(true)} onPressHeart={toggleFavorite} isFavorite={isFavorite} />
             </View>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight - 50 }]}>
                 <View style={[styles.card, styles.headerCard]}>
-                    <ProfileIdentity 
+                    <ProfileIdentity
                         name={master.name.toUpperCase()}
                         roleLabel={getRoleName(master.role)}
                         avatarUri={avatarUrl}
                     />
                 </View>
                 <View style={{ marginBottom: 8 }}>
-                    <ProfileDescriptionCard 
+                    <ProfileDescriptionCard
                         description={master.description || 'Описание отсутствует'}
                         onPressDetails={() => setIsInfoOpen(true)}
                     />
@@ -185,27 +189,27 @@ export function SpecialistScreen() {
                         <Text style={styles.sectionTitle}>Календарь</Text>
                         <Text style={styles.month}>Декабрь</Text>
                     </View>
-                    <View pointerEvents="none"> 
-                        <SpecialistCalendar busyDates={busyDates}/>
+                    <View pointerEvents="none">
+                        <SpecialistCalendar busyDates={busyDates} />
                     </View>
                 </Pressable>
 
             </ScrollView>
 
-            <SpecialistFooter price={`${master.price} бел. р. /час`} onPress={() => setIsCalendarOpen(true)}/>
-            <ProfileDetailsSheet 
-                visible={isInfoOpen} 
-                onClose={() => setIsInfoOpen(false)} 
-                profile={profileForSheet} 
+            <SpecialistFooter price={`${master.price} бел. р. /час`} onPress={() => setIsCalendarOpen(true)} />
+            <ProfileDetailsSheet
+                visible={isInfoOpen}
+                onClose={() => setIsInfoOpen(false)}
+                profile={profileForSheet}
             />
-            <SpecialistMenuSheet 
-                visible={isMenuOpen} 
-                onClose={() => setIsMenuOpen(false)} 
+            <SpecialistMenuSheet
+                visible={isMenuOpen}
+                onClose={() => setIsMenuOpen(false)}
                 onBlock={handleBlock}
             />
-            <CalendarSheet 
-                visible={isCalendarOpen} 
-                onClose={() => setIsCalendarOpen(false)} 
+            <CalendarSheet
+                visible={isCalendarOpen}
+                onClose={() => setIsCalendarOpen(false)}
                 busyDates={busyDates}
                 months={months}
                 price={master.price}
@@ -216,50 +220,50 @@ export function SpecialistScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { 
-        flex: 1, 
-        backgroundColor: '#F2F2F2' 
+    container: {
+        flex: 1,
+        backgroundColor: '#F2F2F2'
     },
     fixedHeader: {
         position: 'absolute',
         top: 0,
         left: 0,
         right: 0,
-        paddingTop: 58, 
+        paddingTop: 58,
         paddingHorizontal: 24,
         backgroundColor: Colors.backgroundPrimary,
-        zIndex: 10, 
+        zIndex: 10,
     },
     scrollContent: {
-        paddingBottom: 20 
+        paddingBottom: 20
     },
     card: {
-        backgroundColor: Colors.backgroundPrimary, 
-        borderRadius: 16, 
+        backgroundColor: Colors.backgroundPrimary,
+        borderRadius: 16,
         paddingHorizontal: 24,
         paddingTop: 16,
         paddingBottom: 16,
-        marginBottom: 8, 
+        marginBottom: 8,
     },
-    headerCard: { 
+    headerCard: {
         paddingTop: 58,
-        paddingBottom: 24,  
+        paddingBottom: 24,
         marginBottom: 10,
     },
-    sectionTitle: { 
-        fontSize: 20, 
+    sectionTitle: {
+        fontSize: 20,
         fontFamily: Fonts.sansBold,
-        color: Colors.textPrimary, 
-        marginBottom: 12 
+        color: Colors.textPrimary,
+        marginBottom: 12
     },
-    month: { 
+    month: {
         fontSize: 20,
         fontFamily: Fonts.sansBold,
         color: Colors.textPrimary
     },
     calendarCard: {
-        backgroundColor: Colors.backgroundPrimary, 
-        borderRadius: 16, 
+        backgroundColor: Colors.backgroundPrimary,
+        borderRadius: 16,
         paddingTop: 16,
         paddingBottom: 16,
         marginBottom: 10,

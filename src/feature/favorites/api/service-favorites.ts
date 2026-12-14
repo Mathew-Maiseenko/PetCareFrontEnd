@@ -12,8 +12,8 @@ export type AddFavoriteRequest = {
     masterId: string;
 };
 
-export const addToFavorites = async (masterId: string): Promise<void> => {
-    await apiClient.post('/favorites', { masterId });
+export const addToFavorites = async (request: AddFavoriteRequest): Promise<void> => {
+    await apiClient.post('/favorites', request);
 };
 
 export const removeFromFavorites = async (masterId: string): Promise<void> => {
