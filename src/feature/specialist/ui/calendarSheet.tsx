@@ -3,19 +3,10 @@ import { BottomSheet } from '@/shared/ui/BottomSheet'
 import CloseIcon from '@/shared/ui/Icons/Close'
 import { Colors, Fonts } from '@/shared/styles'
 import { SpecialistCalendar } from './specialistCalendar'
-import { LocaleConfig } from 'react-native-calendars'
 import { useState } from 'react'
 import { SpecialistFooter } from './specialistFooter'
 import { router } from 'expo-router'
 
-LocaleConfig.locales['ru'] = {
-    monthNames: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
-    monthNamesShort: ['Янв.', 'Фев.', 'Март', 'Апр.', 'Май', 'Июнь', 'Июль', 'Авг.', 'Сент.', 'Окт.', 'Нояб.', 'Дек.'],
-    dayNames: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
-    dayNamesShort: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
-    today: 'Сегодня'
-};
-LocaleConfig.defaultLocale = 'ru';
 type Props = {
     visible: boolean
     onClose: () => void
@@ -42,14 +33,14 @@ export function CalendarSheet({ visible, onClose, busyDates = [], months = [], p
                             <CloseIcon width={24} height={24} color={Colors.placeholder} />
                         </Pressable>
                     </View>
-                    
+
                     <View style={styles.weekDaysRow}>
                         {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(day => (
                             <Text key={day} style={styles.weekDayText}>{day}</Text>
                         ))}
                     </View>
                 </View>
-                <ScrollView 
+                <ScrollView
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight }]}>
                     {months.map((date, index) => {
@@ -61,19 +52,19 @@ export function CalendarSheet({ visible, onClose, busyDates = [], months = [], p
                         return (
                             <View key={index} style={styles.monthCard}>
                                 <Text style={styles.monthTitle}>{capitalized}</Text>
-                                <SpecialistCalendar 
-                                currentMonth={isoMonth} 
-                                hideHeader={true} 
-                                selectedDate={selectedDate} 
-                                onDayPress={(date) => setSelectedDate(date)} 
-                                busyDates={busyDates}/>
+                                <SpecialistCalendar
+                                    currentMonth={isoMonth}
+                                    hideHeader={true}
+                                    selectedDate={selectedDate}
+                                    onDayPress={(date) => setSelectedDate(date)}
+                                    busyDates={busyDates} />
                             </View>
-                            )
-                        })}
+                        )
+                    })}
                 </ScrollView>
                 {selectedDate !== null && selectedDate !== '' && (
                     <View style={{ backgroundColor: Colors.backgroundPrimary }}>
-                        <SpecialistFooter 
+                        <SpecialistFooter
                             price={`${price} бел. р./час`}
                             onPress={() => {
                                 const [year, month, day] = selectedDate.split('-')

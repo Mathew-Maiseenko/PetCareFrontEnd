@@ -143,6 +143,8 @@ export function SpecialistScreen() {
     if (!master) {
         return <Text style={{ textAlign: 'center', marginTop: 50 }}>Специалист не найден</Text>
     }
+    const month = new Date().toLocaleString('ru-RU', { month: 'long' });
+    const currentMonth = month.charAt(0).toUpperCase() + month.slice(1);
     const profileForSheet: UserProfile = {
         name: master.name,
         firstName: master.name,
@@ -187,7 +189,7 @@ export function SpecialistScreen() {
                 <Pressable style={styles.calendarCard} onPress={() => setIsCalendarOpen(true)}>
                     <View style={styles.calendarHeader}>
                         <Text style={styles.sectionTitle}>Календарь</Text>
-                        <Text style={styles.month}>Декабрь</Text>
+                        <Text style={styles.month}>{currentMonth}</Text>
                     </View>
                     <View pointerEvents="none">
                         <SpecialistCalendar busyDates={busyDates} />
