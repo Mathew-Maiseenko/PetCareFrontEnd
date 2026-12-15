@@ -16,7 +16,7 @@ import { fetchMasterDetails, MasterDetailsDto } from '../api/service-specialist'
 import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
 import { UserProfile } from '@/entity/user/types'
 import { fetchFavorites, addToFavorites, removeFromFavorites } from '@/feature/favorites/api/service-favorites'
-import { blockUser } from '@/feature/blocked/api/service-blocked'
+import { blockUser, fetchBlocked, unblockUser } from '@/feature/blocked/api/service-blocked'
 import { fetchBusyDays } from '../api/service-busy-days'
 import axios from 'axios'
 
@@ -61,6 +61,7 @@ export function SpecialistScreen() {
     const [isFavorite, setIsFavorite] = useState(false)
     const [busyDates, setBusyDates] = useState<string[]>()
     const [months, setMonths] = useState<Date[]>([])
+    const [isBlocked, setIsBlocked] = useState(false)
     useEffect(() => {
         if (!id) {
             return;
@@ -124,12 +125,35 @@ export function SpecialistScreen() {
         }
     }
 
+    useEffect(() => {
+        if (!id) {
+            return;
+        }
+        fetchBlocked()
+            .then(data => {
+                setIsBlocked(data.some(b => b.id === id))
+            })
+            .catch(err =>
+                console.error('Ошибка загрузки блокировок', err)
+            )
+    }, [id])
+
+
     const handleBlock = async () => {
         if (!id) {
             return;
         }
         try {
-            await blockUser({ blockedId: id as string });
+            if (isBlocked) {
+                await unblockUser(id as string);
+                setIsBlocked(false);
+                Alert.alert('Сообщение', `Пользователь ${master?.name} разблокирован`);
+            }
+            else {
+                await blockUser({ blockedId: id as string });
+                setIsBlocked(true);
+                Alert.alert('Сообщение', `Заблокирован ${master?.name}`);
+            }
         }
         catch (err) {
             console.error('Ошибка блокировки', err);
@@ -208,6 +232,7 @@ export function SpecialistScreen() {
                 visible={isMenuOpen}
                 onClose={() => setIsMenuOpen(false)}
                 onBlock={handleBlock}
+                isBlocked={isBlocked}
             />
             <CalendarSheet
                 visible={isCalendarOpen}

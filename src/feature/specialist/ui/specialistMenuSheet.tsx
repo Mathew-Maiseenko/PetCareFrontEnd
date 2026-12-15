@@ -7,9 +7,10 @@ type Props = {
     visible: boolean
     onClose: () => void
     onBlock?: () => void
+    isBlocked?: boolean
 }
 
-export default function SpecialistMenuSheet({ visible, onClose, onBlock }: Props) {
+export default function SpecialistMenuSheet({ visible, onClose, onBlock, isBlocked = false }: Props) {
     return (
         <Modal visible={visible} animationType="fade" transparent={true} onRequestClose={onClose}>
             <Pressable style={styles.overlay} onPress={onClose}>
@@ -20,7 +21,9 @@ export default function SpecialistMenuSheet({ visible, onClose, onBlock }: Props
                     </Pressable>
                     <Pressable style={styles.row} onPress={() => { onClose(); onBlock?.(); }}>
                         <BlockIcon color={Colors.textPrimary} />
-                        <Text style={styles.text}>Заблокировать</Text>
+                        <Text style={styles.text}>
+                            {isBlocked ? 'Разблокировать' : 'Заблокировать'}
+                        </Text>
                     </Pressable>
                 </View>
             </Pressable>
