@@ -7,6 +7,7 @@ export type MasterDetailsDto = {
     role: string;
     description: string | null;
     rating: number;
+    reviewsCount: number;
     price: number | null;
     city: string | null;
     phone: string;

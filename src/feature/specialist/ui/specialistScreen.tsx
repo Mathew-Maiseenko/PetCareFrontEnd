@@ -208,7 +208,7 @@ export function SpecialistScreen() {
                 </View>
                 <Pressable style={styles.card} onPress={() => router.push(`/pet-owner/reviews?id=${master.id}`)}>
                     <Text style={styles.sectionTitle}>Отзывы</Text>
-                    <SpecialistRating rating={master.rating} />
+                    <SpecialistRating rating={master.rating} reviewsCount={master.reviewsCount} />
                 </Pressable>
                 <Pressable style={styles.calendarCard} onPress={() => setIsCalendarOpen(true)}>
                     <View style={styles.calendarHeader}>

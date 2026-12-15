@@ -4,9 +4,10 @@ import { Colors, Fonts } from '@/shared/styles'
 
 type Props = {
     rating: number
+    reviewsCount: number
 }
 
-export function SpecialistRating({ rating }: Props) {
+export function SpecialistRating({ rating, reviewsCount }: Props) {
     return (
         <View style={styles.ratingRow}>
             <Text style={styles.ratingValue}>{rating.toFixed(1)}</Text>
@@ -15,24 +16,32 @@ export function SpecialistRating({ rating }: Props) {
                     <StarIcon key={star} color="#DD991E" />
                 ))}
             </View>
+            <Text style={styles.reviewsCount}>Количество отзывов: {reviewsCount}</Text>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
-    ratingRow: { 
-        flexDirection: 'row', 
-        alignItems: 'center', 
-        gap: 8 
+    ratingRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 8
     },
-    ratingValue: { 
+    ratingValue: {
         fontSize: 20,
         fontFamily: Fonts.sans,
-        color: Colors.textPrimary 
+        color: Colors.textPrimary
     },
-    starsRow: { 
-        flexDirection: 'row', 
-        alignItems: 'center', 
-        gap: 4 
+    starsRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4
     },
+    reviewsCount: {
+        fontSize: 15,
+        fontFamily: Fonts.sans,
+        color: Colors.placeholder,
+        width: '100%',
+    }
 })
