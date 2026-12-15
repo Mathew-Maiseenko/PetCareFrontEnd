@@ -10,7 +10,6 @@ import { useState } from 'react'
 import { DatePickerModal } from './datePickerModal'
 import BackArrowIcon from '@/shared/ui/Icons/BackButton'
 
-const CITIES = ['Минск', 'Брест', 'Пинск', 'Могилев', 'Гомель', 'Витебск', 'Гродно'];
 export function FiltersScreen() {
     const { q, role, priceFrom, priceTo, experienceFrom, experienceTo, education, date, contract, sort, city } = useLocalSearchParams()
     const [isSitter, setIsSitter] = useState(role === 'pet_nurse')
@@ -30,11 +29,11 @@ export function FiltersScreen() {
         return [];
     });
     const [isCityPickerVisible, setIsCityPickerVisible] = useState(false)
-    const hasActiveFilters = role !== undefined || priceFrom !== undefined || priceTo !== undefined || experienceFrom !== undefined || experienceTo !== undefined || 
+    const hasActiveFilters = role !== undefined || priceFrom !== undefined || priceTo !== undefined || experienceFrom !== undefined || experienceTo !== undefined ||
         education === 'true' || date !== undefined || contract === 'true';
     const handleApply = () => {
         const params = new URLSearchParams()
-        
+
         if (q) {
             params.append('q', q as string)
         }
@@ -97,9 +96,9 @@ export function FiltersScreen() {
                 {hasActiveFilters ? (
                     <Pressable onPress={handleReset} style={styles.headerButton}>
                         <Text style={styles.resetText}>Сбросить</Text>
-                        </Pressable>
-                        ) : (
-                            <View style={styles.headerButton} />
+                    </Pressable>
+                ) : (
+                    <View style={styles.headerButton} />
                 )}
             </View>
 
@@ -109,7 +108,7 @@ export function FiltersScreen() {
                     <View style={styles.row}>
                         <View style={styles.inputBlock}>
                             <Text style={styles.label}>от</Text>
-                            <TextInput style={styles.input} placeholder="0" keyboardType="numeric" value={priceFromInput} onChangeText={setPriceFromInput}/>
+                            <TextInput style={styles.input} placeholder="0" keyboardType="numeric" value={priceFromInput} onChangeText={setPriceFromInput} />
                         </View>
                         <View style={styles.inputBlock}>
                             <Text style={styles.label}>до</Text>
@@ -124,7 +123,7 @@ export function FiltersScreen() {
                         <View style={styles.inputBlock}>
                             <Pressable style={styles.input} onPress={() => setIsDatePickerVisible(true)}>
                                 <Text style={[styles.inputText, !selectedDate && styles.placeholderText]}>
-                                    {selectedDate || 'дд.мм.гггг'} 
+                                    {selectedDate || 'дд.мм.гггг'}
                                 </Text>
                             </Pressable>
                         </View>
@@ -150,11 +149,11 @@ export function FiltersScreen() {
                     <View style={styles.row}>
                         <View style={styles.inputBlock}>
                             <Text style={styles.label}>от</Text>
-                            <TextInput style={styles.input} placeholder="1" keyboardType="numeric" value={expFromInput} onChangeText={setExpFromInput}/>
+                            <TextInput style={styles.input} placeholder="1" keyboardType="numeric" value={expFromInput} onChangeText={setExpFromInput} />
                         </View>
                         <View style={styles.inputBlock}>
                             <Text style={styles.label}>до</Text>
-                            <TextInput style={styles.input} placeholder="5" keyboardType="numeric" value={expToInput} onChangeText={setExpToInput}/>
+                            <TextInput style={styles.input} placeholder="5" keyboardType="numeric" value={expToInput} onChangeText={setExpToInput} />
                         </View>
                     </View>
                 </View>
@@ -173,10 +172,10 @@ export function FiltersScreen() {
                 </View>
 
                 <View style={styles.checkboxRow}>
-                    <StyledToggle 
-                    label="Образование"
-                    value={hasEducation} 
-                    onValueChange={setHasEducation} 
+                    <StyledToggle
+                        label="Образование"
+                        value={hasEducation}
+                        onValueChange={setHasEducation}
                     />
                 </View>
             </ScrollView>
@@ -187,15 +186,15 @@ export function FiltersScreen() {
                 </StyledButton>
             </View>
             <DatePickerModal visible={isDatePickerVisible} onClose={() => setIsDatePickerVisible(false)} onConfirm={(date) => {
-                setSelectedDate(date) 
+                setSelectedDate(date)
                 setIsDatePickerVisible(false)
             }}
-            title="Нужная дата"/>
+                title="Нужная дата" />
             <CitiesPickerSheet visible={isCityPickerVisible} selectedCities={selectedCities} onClose={() => setIsCityPickerVisible(false)}
-            onConfirm={(cities) => {
-                setSelectedCities(cities);
-                setIsCityPickerVisible(false);
-            }}
+                onConfirm={(cities) => {
+                    setSelectedCities(cities);
+                    setIsCityPickerVisible(false);
+                }}
             />
         </View>
     )
@@ -288,10 +287,10 @@ const styles = StyleSheet.create({
     },
     resetText: {
         fontSize: 15,
-        color: Colors.textSecondary, 
+        color: Colors.textSecondary,
         fontFamily: Fonts.sans,
     },
-        cityTag: {
+    cityTag: {
         paddingHorizontal: 16,
         paddingVertical: 8,
         borderRadius: 10,
