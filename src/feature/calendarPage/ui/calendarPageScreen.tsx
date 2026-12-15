@@ -1,18 +1,54 @@
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { View, Text, StyleSheet, Pressable, ScrollView, ActivityIndicator } from 'react-native'
 import { Colors, Fonts } from '@/shared/styles'
 import { CalendarGrid } from './calendarGrid'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { DayEventsSheet } from './dayEventsSheet'
-const EVENTS_DATES = [
-    '2026-12-17', '2026-12-18', '2026-12-19', 
-    '2026-12-21', '2026-12-22', '2026-12-23', 
-    '2026-12-24', '2026-12-26', '2026-12-27', 
-    '2026-12-28', '2026-12-29', '2026-12-31'
-]
+import { fetchBusyDays } from '../api/service-calendar'
+
+const getDateRange = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const fromDate = new Date(year, month - 1, 1);
+    const toDate = new Date(year, month + 2, 0);
+    const format = (date: Date) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    };
+    return {
+        from: format(fromDate),
+        to: format(toDate),
+        months: [new Date(year, month - 1, 1), new Date(year, month, 1), new Date(year, month + 1, 1)]
+    };
+}
 
 export function CalendarPageScreen() {
     const [headerHeight, setHeaderHeight] = useState(0)
     const [selectedDate, setSelectedDate] = useState<string | null>(null)
+    const [busyDates, setBusyDates] = useState<string[]>([])
+    const [months, setMonths] = useState<Date[]>([])
+    const [loading, setLoading] = useState(true)
+
+    useEffect(() => {
+        const { from, to, months: m } = getDateRange();
+        setMonths(m);
+        fetchBusyDays(from, to)
+            .then(data => {
+                setBusyDates(data.map(item => item.date));
+                setLoading(false);
+            })
+            .catch(err => {
+                console.error('Ошибка загрузки занятых дней', err);
+                setLoading(false);
+            });
+    }, []);
+
+    if (loading) {
+        return <ActivityIndicator style={{ marginTop: 20 }} />
+    }
+
     return (
         <View style={styles.container}>
             <View style={styles.mainHeader} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
@@ -25,26 +61,32 @@ export function CalendarPageScreen() {
                     ))}
                 </View>
             </View>
-            <ScrollView 
+            <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={[ styles.scrollContent, {paddingTop: headerHeight - 10} ]}>
-                <View style={styles.monthCard}>
-                    <Text style={styles.monthTitle}>Ноябрь</Text>
-                    <CalendarGrid currentMonth="2026-11-01" eventsDates={EVENTS_DATES} onDayPress={(date) => setSelectedDate(date)}/>
-                </View>
-                <View style={styles.monthCard}>
-                    <Text style={styles.monthTitle}>Декабрь</Text>
-                    <CalendarGrid currentMonth="2026-12-01" eventsDates={EVENTS_DATES} onDayPress={(date) => setSelectedDate(date)}/>
-                </View>
-                <View style={styles.monthCard}>
-                    <Text style={styles.monthTitle}>Январь</Text>
-                    <CalendarGrid currentMonth="2027-01-01" eventsDates={EVENTS_DATES} onDayPress={(date) => setSelectedDate(date)}/>
-                </View>
+                contentContainerStyle={[styles.scrollContent, { paddingTop: headerHeight - 10 }]}>
+                {months.map((date, index) => {
+                    const year = date.getFullYear();
+                    const month = date.getMonth();
+                    const monthTitle = date.toLocaleString('ru-RU', { month: 'long' });
+                    const capitalized = monthTitle.charAt(0).toUpperCase() + monthTitle.slice(1);
+                    const isoMonth = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+
+                    return (
+                        <View key={index} style={styles.monthCard}>
+                            <Text style={styles.monthTitle}>{capitalized}</Text>
+                            <CalendarGrid
+                                currentMonth={isoMonth}
+                                eventsDates={busyDates}
+                                onDayPress={(date) => setSelectedDate(date)}
+                            />
+                        </View>
+                    );
+                })}
             </ScrollView>
-            <DayEventsSheet 
-                visible={!!selectedDate} 
-                onClose={() => setSelectedDate(null)} 
-                date={selectedDate} 
+            <DayEventsSheet
+                visible={selectedDate !== null}
+                onClose={() => setSelectedDate(null)}
+                date={selectedDate}
             />
         </View>
     )

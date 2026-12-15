@@ -7,40 +7,39 @@ type Props = {
     onDayPress?: (date: string) => void
 }
 
+type MarkedDate = {
+    selected?: boolean
+    selectedColor?: string
+    selectedTextColor?: string
+    disabled?: boolean
+    disabledTextColor?: string
+}
+
+type MarkedDates = {
+    [date: string]: MarkedDate
+}
+
 export function CalendarGrid({ currentMonth, eventsDates, onDayPress }: Props) {
-    const today = new Date().toISOString().split('T')[0]
-    
-    const year = currentMonth.split('-')[0]
-    const month = currentMonth.split('-')[1]
-
-    const markedDates: any = {}
-    const daysInMonth = new Date(parseInt(year), parseInt(month), 0).getDate()
-
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const [year, month] = currentMonth.split('-').map(Number);
+    const markedDates: MarkedDates = {};
+    const daysInMonth = new Date(year, month, 0).getDate();
     for (let i = 1; i <= daysInMonth; i++) {
-        const dayStr = i.toString().padStart(2, '0')
-        const dateStr = `${year}-${month}-${dayStr}`
-        markedDates[dateStr] = {
-            customStyles: {
-                container: { backgroundColor: 'transparent' },
-                text: { color: '#000000', fontFamily: 'Nunito_500Medium' }
-            }
-        }
+        const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
         if (dateStr < today) {
-            markedDates[dateStr].customStyles.text.color = '#C4C4C4'
+            markedDates[dateStr] = {
+                disabled: true,
+                disabledTextColor: '#C4C4C4',
+            };
         }
+
         if (eventsDates.includes(dateStr)) {
             markedDates[dateStr] = {
-                customStyles: {
-                    container: {
-                        backgroundColor: '#FEBC46',
-                        borderRadius: 16,
-                    },
-                    text: {
-                        color: '#000000',
-                        fontFamily: 'Nunito-Regular',
-                    }
-                }
-            }
+                selected: true,
+                selectedColor: '#FEBC46',
+                selectedTextColor: '#000000',
+            };
         }
     }
 
@@ -52,26 +51,32 @@ export function CalendarGrid({ currentMonth, eventsDates, onDayPress }: Props) {
                 hideArrows={true}
                 hideExtraDays={true}
                 enableSwipeMonths={false}
-                markingType={'custom'}
                 markedDates={markedDates}
                 renderHeader={() => null}
                 onDayPress={(day) => {
-                        if (day.dateString >= today) {
-                            if (onDayPress) {
+                    if (day.dateString >= today) {
+                        if (onDayPress) {
                             onDayPress(day.dateString)
                         }
-                        }
-                    }}
+                    }
+                }}
                 theme={{
                     textSectionTitleColor: '#8D8B8B',
+                    textDisabledColor: '#C4C4C4',
                     textDayFontSize: 18,
                     textDayHeaderFontSize: 16,
                     'stylesheet.calendar.header': {
-                        header: { display: 'none' },
-                        week: { display: 'none' },
-                        dayHeader: { display: 'none' },
+                        header: {
+                            display: 'none'
+                        },
+                        week: {
+                            display: 'none'
+                        },
+                        dayHeader: {
+                            display: 'none'
+                        },
                     },
-                    
+
                     'stylesheet.calendar.main': {
                         container: {
                             paddingLeft: 0,
@@ -114,6 +119,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
     },
     calendar: {
-        backgroundColor: 'transparent', 
+        backgroundColor: 'transparent',
     }
 })
