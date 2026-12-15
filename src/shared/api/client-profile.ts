@@ -32,8 +32,8 @@ export const fetchClientProfile = async (
 
 export const fetchClientPet = async (
 	clientId: string,
-): Promise<ClientPetResponse> => {
-	const { data } = await apiClient.get<ClientPetResponse>(
+): Promise<ClientPetResponse[]> => {
+	const { data } = await apiClient.get<ClientPetResponse[]>(
 		`/clients/${clientId}/pet`,
 	)
 	return data

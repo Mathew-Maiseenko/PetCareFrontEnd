@@ -115,7 +115,9 @@ export function ProfilePetEditModal({
 		const isSaved = await saveData(values)
 		if (isSaved) {
 			onClose()
-			router.push('/pet-owner/profile/petprofile/information')
+			router.push(
+				`/pet-owner/profile/petprofile/information?petId=${profile.id}` as any,
+			)
 		}
 	}
 

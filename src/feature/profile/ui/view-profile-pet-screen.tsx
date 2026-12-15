@@ -27,9 +27,10 @@ export function ViewProfilePetScreen({
 }: ProfileScreenProps) {
 	const router = useRouter()
 	const { clientId } = useLocalSearchParams<{ clientId: string }>()
-	const [pet, setPet] = useState<ClientPetResponse | null>(null)
+	const [pet, setPet] = useState<ClientPetResponse[]>([])
 	const [isLoading, setIsLoading] = useState(true)
 	const [isDetailsOpen, setIsDetailsOpen] = useState(false)
+	const [currentIndex, setCurrentIndex] = useState(0)
 
 	useEffect(() => {
 		const loadPet = async () => {
@@ -43,8 +44,8 @@ export function ViewProfilePetScreen({
 				const data = await fetchClientPet(clientId)
 				setPet(data)
 			} catch (error) {
-				console.error('Ошибка загрузки питомца:', error)
-				Alert.alert('Ошибка', 'Не удалось загрузить питомца')
+				console.error('Ошибка загрузки питомцев:', error)
+				Alert.alert('Ошибка', 'Не удалось загрузить питомцев')
 				router.back()
 			} finally {
 				setIsLoading(false)
@@ -73,16 +74,26 @@ export function ViewProfilePetScreen({
 		setIsDetailsOpen(true)
 	}
 
+	const currentPet = pet[currentIndex]
+	const canGoPrev = currentIndex > 0
+	const canGoNext = currentIndex < pet.length - 1
+	const handlePrev = () => {
+		if (canGoPrev) setCurrentIndex(prev => prev - 1)
+	}
+	const handleNext = () => {
+		if (canGoNext) setCurrentIndex(prev => prev + 1)
+	}
+
 	const petProfile = {
-		id: pet.id,
-		name: pet.name || 'Без имени',
-		type: pet.type || 'Не указан',
-		breed: pet.breed,
-		age: pet.age ? `${pet.age} лет` : '',
-		avatarUri: pet.avatar,
-		description: pet.description || 'Описание отсутствует',
-		fullDescription: pet.description || 'Описание отсутствует',
-		action: pet.emergencyActions?.join(', ') || 'Не указано',
+		id: currentPet.id,
+		name: currentPet.name || 'Без имени',
+		type: currentPet.type || 'Не указан',
+		breed: currentPet.breed,
+		age: currentPet.age ? `${currentPet.age} лет` : '',
+		avatarUri: currentPet.avatar,
+		description: currentPet.description || 'Описание отсутствует',
+		fullDescription: currentPet.description || 'Описание отсутствует',
+		action: currentPet.emergencyActions?.join(', ') || 'Не указано',
 		vaccination: false,
 	}
 
@@ -90,7 +101,13 @@ export function ViewProfilePetScreen({
 		<SafeAreaView style={styles.screen} edges={['top']}>
 			<ScrollView>
 				<View style={[styles.topBlock, { paddingBottom: 0 }]}>
-					<ViewProfilePetHeader onPressBack={() => router.back()} />
+					<ViewProfilePetHeader
+						onPressBack={() => router.back()}
+						onPrev={handlePrev}
+						onNext={handleNext}
+						canGoPrev={canGoPrev}
+						canGoNext={canGoNext}
+					/>
 					<ProfileIdentity
 						name={petProfile.name}
 						roleLabel={PROVIDER_ROLE_LABEL[UserRole.PET]}
