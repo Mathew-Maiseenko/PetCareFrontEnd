@@ -4,15 +4,19 @@ import { Colors, Fonts } from '@/shared/styles'
 import { StyledButton } from '@/shared/ui/Button'
 import { StyledToggle } from '@/shared/ui/Toggle'
 import { TimePickerModal } from './timePickerModal'
+import axios from 'axios'
 import { router } from 'expo-router'
 import { createBooking } from '../api/service-booking'
+import { createEvent } from '@/feature/calendarPage/api/service-events'
 
 type Props = {
     date: string
-    masterId: string
+    masterId?: string
+    title?: string
+    isEvent?: boolean
 }
 
-export function BookingForm({ date, masterId }: Props) {
+export function BookingForm({ date, masterId, title, isEvent = false }: Props) {
     const [isAllDay, setIsAllDay] = useState(false)
     const [activePicker, setActivePicker] = useState<'start' | 'end' | null>(null)
     const [startTime, setStartTime] = useState('')
@@ -25,18 +29,39 @@ export function BookingForm({ date, masterId }: Props) {
         try {
             const [day, month, year] = date.split('.')
             const isoDate = `${year}-${month}-${day}`
-            await createBooking ({
-                masterId: masterId,
-                date: isoDate,
-                allDay: isAllDay,
-                startTime: startTime || undefined,
-                endTime: endTime || undefined,
-            })
-            Alert.alert("Успех", "Заявка отправлена!")
+            if (isEvent) {
+                await createEvent({
+                    date: isoDate,
+                    allDay: isAllDay,
+                    startTime: startTime || undefined,
+                    endTime: endTime || undefined,
+                    title: title || 'Без названия',
+                })
+                Alert.alert("Успех", "Событие создано!")
+            }
+            else {
+                if (!masterId) {
+                    Alert.alert("Ошибка", "Не указан мастер для бронирования")
+                    return
+                }
+                await createBooking({
+                    masterId: masterId,
+                    date: isoDate,
+                    allDay: isAllDay,
+                    startTime: startTime || undefined,
+                    endTime: endTime || undefined,
+                })
+                Alert.alert("Успех", "Заявка отправлена!")
+            }
             router.back()
         }
-        catch (err: any) {
-            Alert.alert("Ошибка", err.message || "Не удалось забронировать")
+        catch (err: unknown) {
+            if (axios.isAxiosError(err) && err.response?.data?.message) {
+                Alert.alert("Ошибка", err.response.data.message)
+            }
+            else {
+                Alert.alert("Ошибка", "Не удалось сохранить")
+            }
         }
     }
     return (
@@ -85,14 +110,14 @@ export function BookingForm({ date, masterId }: Props) {
 
 const styles = StyleSheet.create({
     formContainer: {
-        flex: 1 
+        flex: 1
     },
-    toggleWrapper: { 
-        marginBottom: 16, 
+    toggleWrapper: {
+        marginBottom: 16,
         fontFamily: Fonts.sans
     },
-    timeInputs: { 
-        gap: 16 
+    timeInputs: {
+        gap: 16
     },
     input: {
         borderWidth: 1,
@@ -110,8 +135,8 @@ const styles = StyleSheet.create({
     placeholder: {
         color: '#A4A4A4',
     },
-    footer: { 
-        marginTop: 'auto', 
-        paddingBottom: 32 
+    footer: {
+        marginTop: 'auto',
+        paddingBottom: 32
     },
 })

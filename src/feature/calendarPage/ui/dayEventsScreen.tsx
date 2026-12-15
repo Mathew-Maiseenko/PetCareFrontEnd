@@ -1,23 +1,27 @@
 import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Colors, Fonts } from '@/shared/styles'
 import BackArrowIcon from '@/shared/ui/Icons/BackButton'
 import { BookingForm } from '@/feature/booking/ui/bookingForm'
 import { useState } from 'react'
 
 export function DayEventsScreen() {
+    const { date } = useLocalSearchParams()
     const [title, setTitle] = useState('')
     return (
         <View style={styles.container}>
             <View style={styles.header}>
                 <Pressable onPress={() => router.back()}>
-                    <BackArrowIcon/>
+                    <BackArrowIcon />
                 </Pressable>
                 <Text style={styles.headerTitle}>Новое событие</Text>
                 <View style={{ width: 24 }}></View>
             </View>
             <TextInput style={styles.input} value={title} onChangeText={setTitle} placeholder="Введите заголовок" />
-            <BookingForm/>
+            <BookingForm
+                date={date as string}
+                title={title}
+                isEvent={true} />
         </View>
     )
 }

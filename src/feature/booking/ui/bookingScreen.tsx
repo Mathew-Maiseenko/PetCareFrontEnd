@@ -11,15 +11,15 @@ export function BookingScreen() {
         <View style={styles.container}>
             <View style={styles.header}>
                 <Pressable onPress={() => router.back()}>
-                    <BackArrowIcon/>
+                    <BackArrowIcon />
                 </Pressable>
                 <Text style={styles.headerTitle}>Забронировать</Text>
                 <View style={{ width: 24 }} />
             </View>
-            <TextInput style={styles.input} value={date ? String(date) : '26.12.2025'} editable={false} />
-            <BookingForm 
-            date={date as string} 
-            masterId={masterId as string}/>
+            <TextInput style={styles.input} value={date ? String(date) : 'Не выбрана дата'} editable={false} />
+            <BookingForm
+                date={date as string}
+                masterId={masterId as string} />
         </View>
     )
 }
