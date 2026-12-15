@@ -59,7 +59,9 @@ export function ViewProfileOwnerScreen({ role, onLogout }: ProfileScreenProps) {
 	}, [clientId])
 
 	const handleNavigate = () => {
-		router.push('/sitter/notifications/petowner/pet')
+		router.push(
+			`/sitter/notifications/petowner/pet?clientId=${clientId}` as any,
+		)
 	}
 
 	const handleShare = () => {
