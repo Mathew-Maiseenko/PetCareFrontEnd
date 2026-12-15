@@ -6,7 +6,7 @@ import BackArrowIcon from '@/shared/ui/Icons/BackButton'
 export function SearchHeader() {
     return (
         <View style={styles.container}>
-            <Pressable onPress={() => router.back()}>
+            <Pressable onPress={() => router.push('/pet-owner/main')} style={{ zIndex: 2 }}>
                 <BackArrowIcon />
             </Pressable>
             <Text style={styles.title}>Поиск</Text>
@@ -16,20 +16,20 @@ export function SearchHeader() {
 }
 
 const styles = StyleSheet.create({
-	container: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-		paddingHorizontal: 24,
+    container: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 24,
         marginTop: 58
-	},
-	title: {
-		fontSize: 24,
+    },
+    title: {
+        fontSize: 24,
         fontFamily: Fonts.sansBold,
-		color: Colors.textPrimary,
+        color: Colors.textPrimary,
         position: 'absolute',
         left: 0,
         right: 0,
         textAlign: 'center'
-	},
+    },
 })
