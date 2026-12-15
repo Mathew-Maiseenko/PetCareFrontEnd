@@ -65,6 +65,7 @@ export function CalendarGrid({ currentMonth, eventsDates, onDayPress }: Props) {
                     textDisabledColor: '#C4C4C4',
                     textDayFontSize: 18,
                     textDayHeaderFontSize: 16,
+                    todayTextColor: '#000000',
                     'stylesheet.calendar.header': {
                         header: {
                             display: 'none'

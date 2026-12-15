@@ -29,8 +29,7 @@ export function ProfileRatingCard({
 						key={index}
 						width={22}
 						height={22}
-						color={Colors.iconAccent}
-						opacity={index < filledStars ? 1 : 0.25}
+						color={index < filledStars ? Colors.iconAccent : "#EBEBEB"}
 					/>
 				))}
 			</View>
