@@ -34,7 +34,7 @@ export function CalendarGrid({ currentMonth, eventsDates, onDayPress }: Props) {
             };
         }
 
-        if (eventsDates.includes(dateStr)) {
+        if (eventsDates.includes(dateStr) && dateStr >= today) {
             markedDates[dateStr] = {
                 selected: true,
                 selectedColor: '#FEBC46',
