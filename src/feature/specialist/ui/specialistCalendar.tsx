@@ -1,11 +1,11 @@
 import { View, StyleSheet } from 'react-native'
-import { Calendar } from 'react-native-calendars'
+import { Calendar, LocaleConfig } from 'react-native-calendars'
 
-type Props = { 
-    currentMonth?: string 
+type Props = {
+    currentMonth?: string
     hideHeader?: boolean
     onDayPress?: (dateString: string) => void
-    selectedDate?: string | null 
+    selectedDate?: string | null
     busyDates?: string[]
 }
 type MarkedDate = {
@@ -19,6 +19,15 @@ type MarkedDate = {
 type MarkedDates = {
     [date: string]: MarkedDate
 }
+
+LocaleConfig.locales['ru'] = {
+    monthNames: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+    monthNamesShort: ['Янв.', 'Фев.', 'Март', 'Апр.', 'Май', 'Июнь', 'Июль', 'Авг.', 'Сент.', 'Окт.', 'Нояб.', 'Дек.'],
+    dayNames: ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'],
+    dayNamesShort: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
+    today: 'Сегодня',
+};
+LocaleConfig.defaultLocale = 'ru';
 export function SpecialistCalendar({ currentMonth, hideHeader = false, onDayPress, selectedDate = null, busyDates = [] }: Props) {
     const now = new Date();
     const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
@@ -42,7 +51,7 @@ export function SpecialistCalendar({ currentMonth, hideHeader = false, onDayPres
         }
         markedDates[date] = {
             selected: true,
-            selectedColor: 'transparent', 
+            selectedColor: 'transparent',
             selectedTextColor: '#C4C4C4'
         }
     })
@@ -50,8 +59,8 @@ export function SpecialistCalendar({ currentMonth, hideHeader = false, onDayPres
     if (selectedDate) {
         markedDates[selectedDate] = {
             selected: true,
-            selectedColor: '#FEBC46', 
-            selectedTextColor: '#000' 
+            selectedColor: '#FEBC46',
+            selectedTextColor: '#000'
         }
     }
     return (
@@ -98,14 +107,14 @@ export function SpecialistCalendar({ currentMonth, hideHeader = false, onDayPres
                         }
                     },
                     'stylesheet.calendar.header': hideHeader ? {
-                        header: { 
-                            display: 'none' 
+                        header: {
+                            display: 'none'
                         },
-                        week: { 
-                            display: 'none' 
+                        week: {
+                            display: 'none'
                         },
-                        dayHeader: { 
-                            display: 'none' 
+                        dayHeader: {
+                            display: 'none'
                         },
                     } : {
                         header: {
@@ -160,6 +169,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
     },
     calendar: {
-        backgroundColor: 'transparent', 
+        backgroundColor: 'transparent',
     }
 })
