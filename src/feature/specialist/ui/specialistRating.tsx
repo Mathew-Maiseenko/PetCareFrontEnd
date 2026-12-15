@@ -13,7 +13,7 @@ export function SpecialistRating({ rating, reviewsCount }: Props) {
             <Text style={styles.ratingValue}>{rating.toFixed(1)}</Text>
             <View style={styles.starsRow}>
                 {[1, 2, 3, 4, 5].map((star) => (
-                    <StarIcon key={star} color="#DD991E" />
+                    <StarIcon key={star} color={star <= Math.floor(rating) ? "#DD991E" : "#EBEBEB"} />
                 ))}
             </View>
             <Text style={styles.reviewsCount}>Количество отзывов: {reviewsCount}</Text>

@@ -46,13 +46,13 @@ export function ReviewsSheet() {
                     <Text style={styles.headerTitle}>Отзывы</Text>
                     <View style={{ width: 24 }} />
                 </View>
-                
+
                 <View style={styles.ratingContainer}>
                     <View style={styles.ratingTopRow}>
                         <Text style={styles.ratingValue}>{reviews.averageRating.toFixed(1)}</Text>
                         <View style={styles.headerStars}>
                             {[1, 2, 3, 4, 5].map((star) => (
-                                <StarIcon key={star} width={21} height={21} color="#DD991E" />
+                                <StarIcon key={star} width={21} height={21} color={star <= Math.floor(reviews.averageRating) ? "#DD991E" : "#EBEBEB"} />
                             ))}
                         </View>
                     </View>
@@ -69,27 +69,28 @@ export function ReviewsSheet() {
                         }
                     }
                     return (
-                    <View key={review.id} style={[styles.card, !review.text || review.text.trim() === '' ? { paddingBottom: 12 } : {}]}>
-                        <View style={styles.reviewHeader}>
-                            <Image source={avatarSource} style={styles.avatar} />
-                            <View style={styles.reviewRightSide}>
-                                <View>
-                                    <Text style={styles.userName}>{review.authorName}</Text>
-                                    <View style={styles.starsRow}>
-                                        {[1, 2, 3, 4, 5].map((star) => (
-                                            <StarIcon key={star} width={18} height={18} color={star <= review.rating ? "#DD991E" : "#EBEBEB"} />
-                                        ))}
+                        <View key={review.id} style={[styles.card, !review.text || review.text.trim() === '' ? { paddingBottom: 12 } : {}]}>
+                            <View style={styles.reviewHeader}>
+                                <Image source={avatarSource} style={styles.avatar} />
+                                <View style={styles.reviewRightSide}>
+                                    <View>
+                                        <Text style={styles.userName}>{review.authorName}</Text>
+                                        <View style={styles.starsRow}>
+                                            {[1, 2, 3, 4, 5].map((star) => (
+                                                <StarIcon key={star} width={18} height={18} color={star <= review.rating ? "#DD991E" : "#EBEBEB"} />
+                                            ))}
+                                        </View>
                                     </View>
+                                    {review.text && review.text.trim() !== '' && (
+                                        <View style={styles.reviewTextContainer}>
+                                            <Text style={styles.reviewText}>{review.text}</Text>
+                                        </View>
+                                    )}
                                 </View>
-                                {review.text && review.text.trim() !== '' && (
-                                    <View style={styles.reviewTextContainer}>
-                                        <Text style={styles.reviewText}>{review.text}</Text>
-                                    </View>
-                                )}
                             </View>
                         </View>
-                    </View>
-                );})}
+                    );
+                })}
             </ScrollView>
         </View>
     )
@@ -102,14 +103,14 @@ const styles = StyleSheet.create({
     },
     card: {
         backgroundColor: Colors.backgroundPrimary,
-        borderRadius: 16, 
+        borderRadius: 16,
         paddingHorizontal: 24,
         paddingBottom: 16,
         marginTop: 10
     },
     headerCard: {
-        backgroundColor: Colors.backgroundPrimary, 
-        borderRadius: 16, 
+        backgroundColor: Colors.backgroundPrimary,
+        borderRadius: 16,
         paddingHorizontal: 24,
         paddingBottom: 24,
     },
