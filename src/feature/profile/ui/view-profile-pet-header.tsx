@@ -1,23 +1,45 @@
 import React from 'react'
-import { View, Text, StyleSheet } from 'react-native'
-import { StepBackButton } from '@/shared/ui/StepBackButton'
+import { View, Text, StyleSheet, Pressable } from 'react-native'
+import ArrowIcon from '@/shared/ui/Icons/Arrow'
 
 type ScreenHeaderProps = {
 	onPressBack: () => void
+	onPrev?: () => void
+	onNext?: () => void
+	canGoPrev?: boolean
+	canGoNext?: boolean
 }
 
-export function ViewProfilePetHeader({ onPressBack }: ScreenHeaderProps) {
+export function ViewProfilePetHeader({
+	onPressBack,
+	onPrev,
+	onNext,
+	canGoPrev = false,
+	canGoNext = false,
+}: ScreenHeaderProps) {
 	return (
 		<View style={styles.header}>
-			<View style={styles.left}>
-				<StepBackButton onPress={onPressBack} color='#9D9D9D' />
-			</View>
+			<Pressable onPress={onPrev} disabled={!canGoPrev} hitSlop={10}>
+				<View style={{ transform: [{ rotate: '90deg' }] }}>
+					<ArrowIcon
+						width={24}
+						height={24}
+						stroke={canGoPrev ? '#FEBC46' : '#D3D3D3'}
+					/>
+				</View>
+			</Pressable>
 			<View style={styles.center}>
 				<Text style={styles.title}>Питомец</Text>
 			</View>
-			<View style={styles.right}>
-				<StepBackButton onPress={onPressBack} color='#9D9D9D' rotate='-90deg' />
-			</View>
+			<Pressable onPress={onNext} disabled={!canGoNext} hitSlop={10}>
+				<View style={{ transform: [{ rotate: '-90deg' }] }}>
+					<ArrowIcon
+						width={24}
+						height={24}
+						stroke={canGoNext ? '#FEBC46' : '#D3D3D3'}
+					/>
+				</View>
+			</Pressable>
 		</View>
 	)
 }
@@ -29,18 +51,8 @@ const styles = StyleSheet.create({
 		justifyContent: 'space-between',
 		backgroundColor: '#FFFFFF',
 	},
-	left: {
-		flex: 1,
-		alignItems: 'flex-start',
-		padding: 8,
-	},
 	center: {
 		flex: 3,
-	},
-	right: {
-		flex: 1,
-		alignItems: 'flex-end',
-		padding: 8,
 	},
 	title: {
 		fontSize: 24,

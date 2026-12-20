@@ -8,7 +8,7 @@ import {
 	ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { apiClient } from '@/shared/api/client'
 import { ADITIONAL_INFO_PET_STEPS } from '@/entity/aditional-info-step/model'
 import {
@@ -37,7 +37,7 @@ export function AdditionalInfoScreen() {
 	const [isLoadingActions, setIsLoadingActions] = useState(true)
 	const petsList = useUserProfileStore(state => state.petsList)
 	const fetchPetsList = useUserProfileStore(state => state.fetchPetsList)
-	const petId = petsList[0]?.id
+	const { petId } = useLocalSearchParams<{ petId: string }>()
 
 	useEffect(() => {
 		const loadActions = async () => {
@@ -71,8 +71,8 @@ export function AdditionalInfoScreen() {
 			currentStep.type === 'select' ? actions.map(a => a.title) : undefined,
 	}
 
+	const currentPet = petsList.find(p => p.id === petId)
 	const handleNext = async () => {
-		const currentPet = petsList[0]
 		if (isLastStep) {
 			if (!petId) {
 				Alert.alert('Ошибка', 'Питомец не найден')
@@ -85,7 +85,7 @@ export function AdditionalInfoScreen() {
 				await apiClient.put(`/pets/${petId}`, {
 					name: currentPet?.name,
 					breed: currentPet?.breed,
-					age: parseInt(currentPet?.age || '0'),
+					age: currentPet?.age ? parseInt(currentPet.age) : 0,
 					petType: currentPet?.type,
 					description: descriptionValue,
 					characteristics: selectedActionIds,

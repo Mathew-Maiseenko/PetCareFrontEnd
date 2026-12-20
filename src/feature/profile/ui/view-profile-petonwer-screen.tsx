@@ -1,7 +1,7 @@
 import { useUserProfileStore } from '@/entity/user/model'
 import { ProviderRole, UserOwnerProfile } from '@/entity/user/types'
-import { useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { useState, useEffect } from 'react'
+import { ScrollView, View, Alert, ActivityIndicator } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { PROVIDER_ROLE_LABEL } from '../lib/role-label'
@@ -13,7 +13,12 @@ import { ProfileActionsMenu } from './profile-actions-menu'
 import { styles } from './styles'
 import { StyledButton } from '@/shared/ui/Button'
 import { RoleTabBar } from '@/shared/ui/RoleTabBar'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import {
+	fetchClientProfile,
+	ClientProfileResponse,
+} from '@/shared/api/client-profile'
+import { UserRole } from '@/entity/user/types'
 
 type ProfileScreenProps = {
 	role: ProviderRole
@@ -23,15 +28,40 @@ type ProfileScreenProps = {
 }
 
 export function ViewProfileOwnerScreen({ role, onLogout }: ProfileScreenProps) {
-	const profile = useUserProfileStore(state => state.profiles[role])
-	const typedProfile = profile as UserOwnerProfile
-	const [isEditOpen, setIsEditOpen] = useState(false)
+	const { clientId } = useLocalSearchParams<{ clientId: string }>()
+
+	const [profile, setProfile] = useState<ClientProfileResponse | null>(null)
+	const [isLoading, setIsLoading] = useState(true)
 
 	const router = useRouter()
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 
+	useEffect(() => {
+		const loadProfile = async () => {
+			if (!clientId) {
+				Alert.alert('Ошибка', 'ID клиента не передан')
+				router.back()
+				return
+			}
+			try {
+				const data = await fetchClientProfile(clientId)
+				setProfile(data)
+			} catch (error) {
+				console.error('Ошибка загрузки профиля клиента:', error)
+				Alert.alert('Ошибка', 'Не удалось загрузить профиль')
+				router.back()
+			} finally {
+				setIsLoading(false)
+			}
+		}
+
+		loadProfile()
+	}, [clientId])
+
 	const handleNavigate = () => {
-		router.push('/sitter/notifications/petowner/pet')
+		router.push(
+			`/sitter/notifications/petowner/pet?clientId=${clientId}` as any,
+		)
 	}
 
 	const handleShare = () => {
@@ -44,6 +74,20 @@ export function ViewProfileOwnerScreen({ role, onLogout }: ProfileScreenProps) {
 		setIsMenuOpen(false)
 	}
 
+	if (isLoading) {
+		return (
+			<SafeAreaView style={styles.screen} edges={['top']}>
+				<View
+					style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+				>
+					<ActivityIndicator size='large' />
+				</View>
+			</SafeAreaView>
+		)
+	}
+
+	if (!profile) return null
+
 	return (
 		<SafeAreaView style={styles.screen} edges={['top']}>
 			<ScrollView contentContainerStyle={{ gap: 10 }}>
@@ -53,11 +97,11 @@ export function ViewProfileOwnerScreen({ role, onLogout }: ProfileScreenProps) {
 						onPressMenu={() => setIsMenuOpen(true)}
 					/>
 					<ProfileIdentity
-						name={typedProfile.name}
-						roleLabel={PROVIDER_ROLE_LABEL[role]}
-						avatarUri={typedProfile.avatarUri}
+						name={profile.name || 'Без имени'}
+						roleLabel={PROVIDER_ROLE_LABEL[UserRole.PET_OWNER]}
+						avatarUri={profile.avatar}
 					/>
-					<ProfilePhone phone={typedProfile.phone} />
+					<ProfilePhone phone={profile.phone} />
 				</View>
 				<StyledButton
 					style={{ width: '90%', marginLeft: '5%' }}
@@ -66,12 +110,6 @@ export function ViewProfileOwnerScreen({ role, onLogout }: ProfileScreenProps) {
 					Личный кабинет питомца
 				</StyledButton>
 			</ScrollView>
-			<ProfileEditModal
-				visible={isEditOpen}
-				role={role}
-				profile={typedProfile}
-				onClose={() => setIsEditOpen(false)}
-			/>
 			<ProfileActionsMenu
 				visible={isMenuOpen}
 				onClose={() => setIsMenuOpen(false)}

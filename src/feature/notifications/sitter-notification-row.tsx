@@ -1,7 +1,8 @@
 import React from 'react'
-import { View, Text, StyleSheet, Image } from 'react-native'
+import { View, Text, StyleSheet, Image, Pressable } from 'react-native'
 import { NotificationAction } from './notification-action'
 import { SitterNotificationApiResponse } from '@/shared/api/notification'
+import { useRouter } from 'expo-router'
 
 type Props = {
 	item: SitterNotificationApiResponse
@@ -9,25 +10,34 @@ type Props = {
 }
 
 export const SitterNotificationRow = ({ item, onUpdate }: Props) => {
+	const router = useRouter()
+	const handleNavigate = () => {
+		router.push(
+			`/sitter/notifications/petowner?clientId=${item.clientId}` as any,
+		)
+	}
+
 	return (
 		<View style={styles.row}>
-			<View style={styles.leftContent}>
-				<Image
-					source={{
-						uri:
-							item.avatar ||
-							'https://cdn-icons-png.flaticon.com/512/12828/12828286.png',
-					}}
-					style={styles.avatar}
-				/>
-				<View style={styles.textContainer}>
-					<Text style={styles.name}>{item.name}</Text>
-					<Text style={styles.dateValue}>{item.date}</Text>
-					<Text style={styles.dateValue}>
-						({item.startTime} - {item.endTime})
-					</Text>
+			<Pressable onPress={handleNavigate}>
+				<View style={styles.leftContent}>
+					<Image
+						source={{
+							uri:
+								item.avatar ||
+								'https://cdn-icons-png.flaticon.com/512/12828/12828286.png',
+						}}
+						style={styles.avatar}
+					/>
+					<View style={styles.textContainer}>
+						<Text style={styles.name}>{item.name}</Text>
+						<Text style={styles.dateValue}>{item.date}</Text>
+						<Text style={styles.dateValue}>
+							({item.startTime} - {item.endTime})
+						</Text>
+					</View>
 				</View>
-			</View>
+			</Pressable>
 
 			<NotificationAction
 				notificationId={item.id}
