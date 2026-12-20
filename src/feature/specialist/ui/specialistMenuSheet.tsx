@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Modal, Pressable } from 'react-native'
+import { View, Text, StyleSheet, Modal, Pressable, Share } from 'react-native'
 import { Colors, Fonts } from '@/shared/styles'
 import ShareIcon from '@/shared/ui/Icons/Share'
 import BlockIcon from '@/shared/ui/Icons/Block'
@@ -8,15 +8,29 @@ type Props = {
     onClose: () => void
     onBlock?: () => void
     isBlocked?: boolean
+    masterName?: string
+    masterId?: string
 }
 
-export default function SpecialistMenuSheet({ visible, onClose, onBlock, isBlocked = false }: Props) {
+export default function SpecialistMenuSheet({ visible, onClose, onBlock, isBlocked = false, masterName, masterId }: Props) {
+    const handleShare = async () => {
+        onClose()
+        try {
+            await Share.share({
+                message: `Посмотрите профиль ${masterName || 'специалиста'} в Pet Care: https://petcare.example.com/specialist/${masterId}`
+            })
+        }
+        catch (err) {
+            console.error('Ошибка шаринга', err)
+        }
+    }
+
     return (
         <Modal visible={visible} animationType="fade" transparent={true} onRequestClose={onClose}>
             <Pressable style={styles.overlay} onPress={onClose}>
                 <View style={styles.menuContainer}>
-                    <Pressable style={styles.row} onPress={onClose}>
-                        <ShareIcon color={Colors.textPrimary} />
+                    <Pressable style={styles.row} onPress={handleShare}>
+                        <ShareIcon color={Colors.textPrimary}/>
                         <Text style={styles.text}>Поделиться профилем</Text>
                     </Pressable>
                     <Pressable style={styles.row} onPress={() => { onClose(); onBlock?.(); }}>

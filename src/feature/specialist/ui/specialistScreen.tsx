@@ -233,6 +233,8 @@ export function SpecialistScreen() {
                 onClose={() => setIsMenuOpen(false)}
                 onBlock={handleBlock}
                 isBlocked={isBlocked}
+                masterName={master.name}
+                masterId={master.id}
             />
             <CalendarSheet
                 visible={isCalendarOpen}
