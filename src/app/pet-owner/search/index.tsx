@@ -14,8 +14,6 @@ export default function SearchScreen() {
             <View>
                 <SearchBar
                     style={{ marginTop: 20 }}
-                    onFocus={() => { }}
-                    onBlur={() => { }}
                     initialText={q as string}
                     onClearPress={() => router.push('/pet-owner/main?focus=true')}
                     onEditPress={(text: string) => router.push(`/pet-owner/main?focus=true&q=${text}`)} />

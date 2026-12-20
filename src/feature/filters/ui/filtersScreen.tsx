@@ -104,7 +104,7 @@ export function FiltersScreen() {
 
             <ScrollView showsVerticalScrollIndicator={false}>
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>Цена, бел. руб.</Text>
+                    <Text style={styles.sectionTitle}>Цена, BYN</Text>
                     <View style={styles.row}>
                         <View style={styles.inputBlock}>
                             <Text style={styles.label}>от</Text>

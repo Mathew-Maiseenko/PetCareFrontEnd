@@ -65,7 +65,7 @@ export function CalendarSheet({ visible, onClose, busyDates = [], months = [], p
                 {selectedDate !== null && selectedDate !== '' && (
                     <View style={{ backgroundColor: Colors.backgroundPrimary }}>
                         <SpecialistFooter
-                            price={`${price} бел. р./час`}
+                            price={`${price} BYN/час`}
                             onPress={() => {
                                 const [year, month, day] = selectedDate.split('-')
                                 const formattedDate = `${day}.${month}.${year}`
