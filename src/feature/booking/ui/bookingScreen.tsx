@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native'
+import { View, Text, StyleSheet, Pressable, TextInput, ActivityIndicator } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Colors, Fonts } from '@/shared/styles'
 import BackArrowIcon from '@/shared/ui/Icons/BackButton'
@@ -6,7 +6,6 @@ import { BookingForm } from './bookingForm'
 
 export function BookingScreen() {
     const { date, masterId } = useLocalSearchParams()
-
     return (
         <View style={styles.container}>
             <View style={styles.header}>

@@ -33,26 +33,38 @@ export function SearchResults() {
     const [loading, setLoading] = useState(true)
 
 	useEffect(() => {
-		if (!q && !role && !priceFrom && !date && !contract) {
+		if (!q && !role && !priceFrom && !priceTo && !expFrom && !expTo && education !== 'true' && !date && contract !== 'true' && !sort && !city) {
             setResults([]);
             setLoading(false);
             return;
         }
 		let pFrom: number | undefined = undefined;
         if (priceFrom) {
-			pFrom = Number(priceFrom);
+			const n = Number(priceFrom);
+            if (!isNaN(n)) {
+                pFrom = n;
+            }
 		}
         let pTo: number | undefined = undefined;
         if (priceTo) {
-			pTo = Number(priceTo);
+			const n = Number(priceTo);
+            if (!isNaN(n)) {
+                pTo = n;
+            }
 		}
         let eFrom: number | undefined = undefined;
         if (expFrom) {
-			eFrom = Number(expFrom);
+			const n = Number(expFrom);
+            if (!isNaN(n)) {
+                eFrom = n;
+            }
 		}
         let eTo: number | undefined = undefined;
         if (expTo) {
-			eTo = Number(expTo);
+			const n = Number(expTo);
+            if (!isNaN(n)) {
+                eTo = n;
+            }
 		}
         let hasEducation = false;
         if (education === 'true') {

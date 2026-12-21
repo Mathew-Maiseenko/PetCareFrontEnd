@@ -6,7 +6,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 
 export function SearchFilters() {
-    const { q, role, priceFrom, priceTo, experienceFrom, experienceTo, education, date, contract, sort } = useLocalSearchParams()
+    const { q, role, priceFrom, priceTo, experienceFrom, experienceTo, education, date, contract, sort, city } = useLocalSearchParams()
     const handleFilterPress = (newRole?: string, newContract?: string, newSort?: string) => {
         const params = new URLSearchParams()
         
@@ -30,6 +30,9 @@ export function SearchFilters() {
         }
         if (date) {
             params.append('date', date as string)
+        }
+        if (city) {
+            params.append('city', city as string)
         }
         if (newRole) {
             params.append('role', newRole)
@@ -74,6 +77,9 @@ export function SearchFilters() {
         }
         if (sort) {
             params.append('sort', sort as string)
+        }
+        if (city) {
+            params.append('city', city as string)
         }
         router.push(`/pet-owner/search/filter?${params.toString()}`)
     }
