@@ -92,6 +92,7 @@ export function ProfilePetEditModal({
 					breed: values.breed.trim(),
 					age: parseInt(values.age) || 0,
 					description: '',
+					avatar: values.avatarUri || undefined,
 					isSterilized: false,
 				})
 			}
