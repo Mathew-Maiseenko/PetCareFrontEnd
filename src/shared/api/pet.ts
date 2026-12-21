@@ -32,7 +32,7 @@ export type PetCreateBody = {
 	age: number
 	description?: string
 	isSterilized?: boolean
-	avatar?: string
+	avatar?: string | null
 	characteristics?: string[]
 }
 
