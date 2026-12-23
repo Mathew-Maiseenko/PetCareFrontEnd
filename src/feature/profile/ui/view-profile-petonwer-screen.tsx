@@ -90,7 +90,7 @@ export function ViewProfileOwnerScreen({ role, onLogout }: ProfileScreenProps) {
 
 	return (
 		<SafeAreaView style={styles.screen} edges={['top']}>
-			<ScrollView contentContainerStyle={{ gap: 10 }}>
+			<ScrollView style={styles.scrollView} contentContainerStyle={{ gap: 10 }}>
 				<View style={styles.topBlock}>
 					<ViewProfileHeader
 						onPressBack={() => router.back()}

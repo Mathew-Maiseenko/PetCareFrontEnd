@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Text, View, StyleSheet } from 'react-native'
-import { Switch } from 'react-native-switch'
+import { Switch } from 'react-native'
+import { Colors } from '@/shared/styles'
 
 type ProfileSwitchProps = {
 	caption: string
@@ -19,19 +20,13 @@ export function ProfileSwitch({ caption, text }: ProfileSwitchProps) {
 			<Switch
 				value={isNotificationsEnabled}
 				onValueChange={() => setIsNotificationsEnabled(!isNotificationsEnabled)}
-				circleSize={24}
-				barHeight={32}
-				switchWidthMultiplier={2.6}
-				renderActiveText={false}
-				renderInActiveText={false}
-				circleBorderWidth={0}
-				backgroundActive={'#FEBC46'}
-				backgroundInactive={'#D3D3D3'}
-				circleActiveColor={'#FFFFFF'}
-				circleInActiveColor={'#FFFFFF'}
-				changeValueImmediately={true}
-				innerCircleStyle={{ alignItems: 'center', justifyContent: 'center' }}
-				switchBorderRadius={30}
+				trackColor={{
+					false: Colors.placeholder,
+					true: Colors.buttonPrimary,
+				}}
+				thumbColor={Colors.backgroundPrimary}
+				ios_backgroundColor={Colors.placeholder}
+				style={{ transform: [{ scaleX: 1.4 }, { scaleY: 1.4 }] }}
 			/>
 		</View>
 	)

@@ -9,6 +9,7 @@ import {
 } from 'react-native'
 import CloseIcon from '@/shared/ui/Icons/Close'
 import { StyledButton } from '@/shared/ui/Button'
+import Checkbox from '@/shared/ui/Checkbox'
 
 type Props = {
 	visible: boolean
@@ -48,13 +49,13 @@ export function ActionSelectorModal({
 									onPress={() => onToggleAction(action)}
 								>
 									<Text style={styles.listText}>{action}</Text>
-									<View
-										style={[
-											styles.checkbox,
-											isSelected && styles.checkboxSelected,
-										]}
-									>
-										{isSelected && <View style={styles.checkboxInner} />}
+									<View pointerEvents='none'>
+										<Checkbox
+											value={isSelected}
+											onValueChange={() => {}}
+											size={26}
+											style={{ borderRadius: 5 }}
+										/>
 									</View>
 								</TouchableOpacity>
 							)

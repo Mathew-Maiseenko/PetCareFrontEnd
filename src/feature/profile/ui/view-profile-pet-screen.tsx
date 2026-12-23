@@ -14,6 +14,7 @@ import { ProfilePetDetailsSheet } from './profile-pet-details-sheet'
 import { styles } from './styles'
 import { StyledButton } from '@/shared/ui/Button'
 import { fetchClientPet, ClientPetResponse } from '@/shared/api/client-profile'
+import { useUserProfileStore } from '@/entity/user/model'
 
 type ProfileScreenProps = {
 	role: ProviderRole
@@ -99,8 +100,8 @@ export function ViewProfilePetScreen({
 
 	return (
 		<SafeAreaView style={styles.screen} edges={['top']}>
-			<ScrollView>
-				<View style={[styles.topBlock, { paddingBottom: 0 }]}>
+			<ScrollView style={styles.scrollView} contentContainerStyle={{ gap: 10 }}>
+				<View style={styles.topBlock}>
 					<ViewProfilePetHeader
 						onPressBack={() => router.back()}
 						onPrev={handlePrev}
