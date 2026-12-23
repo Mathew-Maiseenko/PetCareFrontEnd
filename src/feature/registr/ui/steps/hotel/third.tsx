@@ -39,7 +39,7 @@ export default function HotelRegistrationStep() {
 	}
 
 	return (
-		<>
+		<View style={stepFormStyles.root}>
 			<View style={stepFormStyles.form}>
 				<Controller
 					control={control}
@@ -107,6 +107,6 @@ export default function HotelRegistrationStep() {
 			<StyledButton full onPress={handleCreate} disabled={isSubmitting}>
 				{isSubmitting ? 'Отправка' : 'Создать'}
 			</StyledButton>
-		</>
+		</View>
 	)
 }

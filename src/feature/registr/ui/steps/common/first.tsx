@@ -44,25 +44,8 @@ export default function CommonRegistrationStep() {
 	}
 
 	return (
-		<>
+		<View style={stepFormStyles.root}>
 			<View style={stepFormStyles.form}>
-				<Text style={stepFormStyles.title}>Выберите роль</Text>
-				<Controller
-					control={control}
-					name='selectedRoleId'
-					render={({ field: { value, onChange }, fieldState }) => (
-						<Field error={fieldState.error?.message}>
-							<CheckboxList
-								data={userRolesData}
-								selectedId={value}
-								onOptionSelect={id => {
-									onChange(id)
-									clearErrors('selectedRoleId')
-								}}
-							/>
-						</Field>
-					)}
-				/>
 				<Controller
 					control={control}
 					name='phone'
@@ -80,10 +63,27 @@ export default function CommonRegistrationStep() {
 						</Field>
 					)}
 				/>
+				<Text style={stepFormStyles.title}>Выберите роль</Text>
+				<Controller
+					control={control}
+					name='selectedRoleId'
+					render={({ field: { value, onChange }, fieldState }) => (
+						<Field error={fieldState.error?.message}>
+							<CheckboxList
+								data={userRolesData}
+								selectedId={value}
+								onOptionSelect={id => {
+									onChange(id)
+									clearErrors('selectedRoleId')
+								}}
+							/>
+						</Field>
+					)}
+				/>
 			</View>
 			<StyledButton full disabled={false} onPress={handlePressNext}>
 				Далее
 			</StyledButton>
-		</>
+		</View>
 	)
 }

@@ -33,7 +33,7 @@ export default function CredentialsRegistrationStep() {
 	}
 
 	return (
-		<>
+		<View style={stepFormStyles.root}>
 			<View style={stepFormStyles.form}>
 				<Controller
 					control={control}
@@ -92,6 +92,6 @@ export default function CredentialsRegistrationStep() {
 			<StyledButton full onPress={handlePressNext}>
 				Далее
 			</StyledButton>
-		</>
+		</View>
 	)
 }

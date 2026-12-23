@@ -50,8 +50,10 @@ function RegistrationScreenContent() {
 					</View>
 					<View style={styles.headerSide} />
 				</View>
-				<Logo />
-				{getComponentScreenByRoleAndStep(currentRole, currentStep)}
+				<View style={styles.body}>
+					<Logo />
+					{getComponentScreenByRoleAndStep(currentRole, currentStep)}
+				</View>
 			</View>
 		</FormProvider>
 	)
@@ -71,7 +73,12 @@ const styles = StyleSheet.create({
 		flex: 1,
 		alignItems: 'center',
 		flexDirection: 'column',
-		justifyContent: 'space-between',
+	},
+	body: {
+		width: '100%',
+		flex: 1,
+		alignItems: 'center',
+		gap: 24,
 	},
 	header: {
 		width: '100%',

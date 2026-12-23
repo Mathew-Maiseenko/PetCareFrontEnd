@@ -40,7 +40,7 @@ export default function SitterRegistrationStep() {
 	}
 
 	return (
-		<>
+		<View style={stepFormStyles.root}>
 			<View style={stepFormStyles.form}>
 				<Controller
 					control={control}
@@ -91,6 +91,6 @@ export default function SitterRegistrationStep() {
 			<StyledButton full onPress={handleCreate} disabled={isSubmitting}>
 				{isSubmitting ? 'Отправка' : 'Создать'}
 			</StyledButton>
-		</>
+		</View>
 	)
 }

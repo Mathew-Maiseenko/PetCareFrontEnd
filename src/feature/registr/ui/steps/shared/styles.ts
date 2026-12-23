@@ -2,9 +2,15 @@ import { StyleSheet } from 'react-native'
 import { Colors, Fonts } from '@/shared/styles'
 
 export const stepFormStyles = StyleSheet.create({
+	root: {
+		flex: 1,
+		width: '100%',
+		justifyContent: 'space-between',
+		alignItems: 'center',
+	},
 	form: {
 		width: '100%',
-		justifyContent: 'center',
+		justifyContent: 'flex-start',
 		alignItems: 'center',
 		flexDirection: 'column',
 		gap: 24,
