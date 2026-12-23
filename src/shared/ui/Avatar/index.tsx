@@ -5,25 +5,21 @@ import { Image, View } from 'react-native'
 import { styles } from './styles'
 import { AvatarProps } from './types'
 
+const DEFAULT_AVATAR = require('@/assets/images/default_avatar.png')
 export function Avatar({ uri, size = 112, style, ...props }: AvatarProps) {
 	const borderRadius = size / 2
 
 	if (!uri) {
 		return (
-			<View
-				style={[
-					styles.fallback,
-					{
-						width: size,
-						height: size,
-						borderRadius,
-						backgroundColor: Colors.backgroundGrouped,
-					},
-					style,
-				]}
-			>
-				<ProfileIcon width={size * 0.45} height={size * 0.45} />
-			</View>
+			<Image
+                source={DEFAULT_AVATAR}
+                style={[
+                    styles.image,
+                    { width: size, height: size, borderRadius },
+                    style,
+                ]}
+                {...props}
+            />
 		)
 	}
 
