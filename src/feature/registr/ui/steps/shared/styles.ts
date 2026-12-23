@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native'
+import { Colors, Fonts } from '@/shared/styles'
 
 export const stepFormStyles = StyleSheet.create({
 	form: {
@@ -17,4 +18,10 @@ export const stepFormStyles = StyleSheet.create({
 		marginTop: 8,
 		alignSelf: 'flex-start',
 	},
+	title: {
+        fontSize: 24,
+        fontFamily: Fonts.sansBold,
+        color: Colors.textPrimary,
+		alignSelf: 'flex-start',
+    },
 })

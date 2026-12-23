@@ -6,7 +6,7 @@ import { StyledButton } from '@/shared/ui/Button'
 import CheckboxList from '@/shared/ui/CheckboxList'
 import { StyledInput } from '@/shared/ui/Input'
 import { Controller, useFormContext } from 'react-hook-form'
-import { View } from 'react-native'
+import { View, Text } from 'react-native'
 
 import { Field } from '../shared/field'
 import { stepFormStyles } from '../shared/styles'
@@ -46,6 +46,7 @@ export default function CommonRegistrationStep() {
 	return (
 		<>
 			<View style={stepFormStyles.form}>
+				<Text style={stepFormStyles.title}>Выберите роль</Text>
 				<Controller
 					control={control}
 					name='selectedRoleId'
