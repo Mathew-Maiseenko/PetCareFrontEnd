@@ -40,8 +40,9 @@ export function DayEventsSheet({ visible, onClose, date }: Props) {
     const formattedDate = `${parseInt(day)} ${months[parseInt(month) - 1]}`
     const urlDate = `${day}.${month}.${year}`
     const hasEvents = events.length > 0
+    const heightFactor = hasEvents ? Math.min(0.2 + events.length * 0.06, 0.4) : 0.21
     return (
-        <BottomSheet visible={visible} onClose={onClose} heightFactor={hasEvents ? 0.27 : 0.21}>
+        <BottomSheet visible={visible} onClose={onClose} heightFactor={heightFactor}>
             <View style={styles.sheet}>
                 <View style={styles.header}>
                     <Text style={styles.title}>{formattedDate}</Text>
@@ -89,6 +90,7 @@ const styles = StyleSheet.create({
     },
     eventsList: {
         marginBottom: 24,
+        gap: 17,
     },
     eventRow: {
         flexDirection: 'row',

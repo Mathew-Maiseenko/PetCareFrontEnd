@@ -1,7 +1,7 @@
 import { UserRole } from '@/entity/user/types'
 
 export const petBreeds = [
-	'Хаски',
+	'Такса',
 	'Лабрадор',
 	'Овчарка',
 	'Бульдог',

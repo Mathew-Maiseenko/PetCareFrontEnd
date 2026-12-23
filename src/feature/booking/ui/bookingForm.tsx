@@ -7,7 +7,7 @@ import { TimePickerModal } from './timePickerModal'
 import axios from 'axios'
 import { router } from 'expo-router'
 import { createBooking } from '../api/service-booking'
-import { createEvent } from '@/feature/calendarPage/api/service-events'
+import { createEvent, fetchEventsByDate } from '@/feature/calendarPage/api/service-events'
 
 type Props = {
     date: string
@@ -30,6 +30,20 @@ export function BookingForm({ date, masterId, title, isEvent = false }: Props) {
             const [day, month, year] = date.split('.')
             const isoDate = `${year}-${month}-${day}`
             if (isEvent) {
+                const existing = await fetchEventsByDate(isoDate)
+                const hasConflict = existing.some(ev => {
+                    if (ev.allDay || isAllDay) {
+                        return true
+                    }
+                    if (!startTime || !endTime || !ev.startTime || !ev.endTime) {
+                        return false
+                    }
+                    return startTime < ev.endTime && endTime > ev.startTime
+                })
+                if (hasConflict) {
+                    Alert.alert('Ошибка', 'На этот день уже есть событие в это время')
+                    return
+                }
                 await createEvent({
                     date: isoDate,
                     allDay: isAllDay,

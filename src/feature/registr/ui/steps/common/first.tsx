@@ -46,23 +46,6 @@ export default function CommonRegistrationStep() {
 	return (
 		<View style={stepFormStyles.root}>
 			<View style={stepFormStyles.form}>
-				<Controller
-					control={control}
-					name='phone'
-					render={({ field: { value, onChange }, fieldState }) => (
-						<Field error={fieldState.error?.message}>
-							<StyledInput
-								placeholder='+375 (44) 99 999 99'
-								value={value}
-								onChangeText={text => {
-									onChange(text)
-									clearErrors('phone')
-								}}
-								keyboardType='phone-pad'
-							/>
-						</Field>
-					)}
-				/>
 				<Text style={stepFormStyles.title}>Выберите роль</Text>
 				<Controller
 					control={control}
@@ -76,6 +59,23 @@ export default function CommonRegistrationStep() {
 									onChange(id)
 									clearErrors('selectedRoleId')
 								}}
+							/>
+						</Field>
+					)}
+				/>
+				<Controller
+					control={control}
+					name='phone'
+					render={({ field: { value, onChange }, fieldState }) => (
+						<Field error={fieldState.error?.message}>
+							<StyledInput
+								placeholder='+375 (44) 99 999 99'
+								value={value}
+								onChangeText={text => {
+									onChange(text)
+									clearErrors('phone')
+								}}
+								keyboardType='phone-pad'
 							/>
 						</Field>
 					)}
