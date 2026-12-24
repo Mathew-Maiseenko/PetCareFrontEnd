@@ -2,6 +2,7 @@ import { apiClient } from "@/shared/api/client";
 
 export type OrderDto = {
     id: string;
+    clientId: string;
     clientName: string;
     clientAvatar: string;
     date: string;

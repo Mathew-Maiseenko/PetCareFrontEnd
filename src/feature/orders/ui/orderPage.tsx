@@ -1,8 +1,9 @@
-import { View, Text, Image, StyleSheet, ScrollView, ActivityIndicator } from 'react-native'
+import { View, Text, Image, StyleSheet, ScrollView, ActivityIndicator, Pressable } from 'react-native'
 import { Colors, Fonts } from '@/shared/styles'
 import { useState, useEffect } from 'react'
 import { fetchOrders, OrderDto } from '../api/service-orders'
 import { resolveApiMediaUrl } from '@/shared/api/resolve-media-url'
+import { router } from 'expo-router'
 
 const DEFAULT_AVATAR = require('@/assets/images/default_avatar.png');
 
@@ -58,7 +59,7 @@ export function OrderPage() {
                             avatarSource = { uri: resolveApiMediaUrl(order.clientAvatar) || '' };
                         }
                         return (
-                            <View key={order.id} style={styles.row}>
+                            <Pressable key={order.id} style={styles.row} onPress={() => router.push(`/sitter/notifications/petowner?clientId=${order.clientId}`)}>
                                 <Image
                                     source={avatarSource}
                                     style={styles.avatar} />
@@ -70,7 +71,7 @@ export function OrderPage() {
                                 <View style={styles.statusBadge}>
                                     <Text style={styles.statusText}>{order.status === 'ACCEPTED' ? 'Принято' : 'Отказано'}</Text>
                                 </View>
-                            </View>
+                            </Pressable>
                         )
                     }))}
 
@@ -84,7 +85,7 @@ export function OrderPage() {
                             avatarSource = { uri: resolveApiMediaUrl(order.clientAvatar) || '' };
                         }
                         return (
-                            <View key={order.id} style={styles.row}>
+                            <Pressable key={order.id} style={styles.row} onPress={() => router.push(`/sitter/notifications/petowner?clientId=${order.clientId}`)}>
                                 <Image
                                     source={avatarSource}
                                     style={styles.avatar} />
@@ -96,7 +97,7 @@ export function OrderPage() {
                                 <View style={styles.statusBadge}>
                                     <Text style={styles.statusText}>{order.status === 'REJECTED' ? 'Отказано' : 'Завершено'}</Text>
                                 </View>
-                            </View>
+                            </Pressable>
                         )
                     }))}
             </ScrollView>
